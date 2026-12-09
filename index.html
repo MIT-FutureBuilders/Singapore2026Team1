@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Simple Tetris</title>
+<!-- Simple Tetris game: arrow keys move and rotate pieces -->
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="shell">
+  <canvas id="board" width="300" height="600"></canvas>
+  <div class="side">
+    <div class="panel">
+      <div class="label">Score</div>
+      <div id="score" class="value">0</div>
+    </div>
+    <div class="panel">
+      <div class="label">Lines</div>
+      <div id="lines" class="value">0</div>
+    </div>
+    <div class="panel">
+      <div class="label">Next</div>
+      <canvas id="next" width="100" height="100"></canvas>
+    </div>
+    <div class="controls">
+      <div>Arrows: move / rotate</div>
+      <div>Down: soft drop</div>
+    </div>
+    <button id="start">Start Game</button>
+  </div>
+  <div id="overlay" class="overlay hidden">
+    <div class="msg">Game Over</div>
+    <div class="sub" id="finalScore">Score: 0</div>
+    <button id="restart">Play Again</button>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
