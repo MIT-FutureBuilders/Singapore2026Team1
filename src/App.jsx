@@ -448,7 +448,7 @@ function UploadOverlay({ t, progress, offline }) {
 
 // Main App
 export default function App() {
-  const [lang, setLang] = useState(() => localStorage.getItem('artisan-lang') || 'rw');
+  const [lang, setLang] = useState(() => localStorage.getItem('artisan-lang') === 'fr' ? 'fr' : 'en');
   const [screen, setScreen] = useState('welcome'); // welcome, capture, details, success
   const [photos, setPhotos] = useState({});
   const [currentAngle, setCurrentAngle] = useState(0);

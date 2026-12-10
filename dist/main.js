@@ -7,46 +7,6 @@ import { useState, useEffect, useCallback } from "https://esm.sh/react@18.3.1";
 
 // src/i18n.js
 var translations = {
-  rw: {
-    appName: "AI Artisan",
-    welcome: "Twereke ibyo ukora",
-    welcomeSub: "Fata amafoto y'ibikoresho byawe by'amabati",
-    start: "TANGIRA",
-    captureTitle: "Fata Amafoto",
-    captureInstructions: "Fata amafoto 4 y'igikoresho cyawe",
-    angleFront: "Imbere",
-    angleLeft: "Ibumoso",
-    angleBack: "Inyuma",
-    angleRight: "Iburyo",
-    takePhoto: "Fata Ifoto",
-    retake: "Ongera Ufate",
-    next: "Komeza",
-    previous: "Subira Inyuma",
-    details: "Amakuru",
-    voiceRecord: "Andika amajwi (ntibisabwa)",
-    startRecording: "Tangira kwandika",
-    stopRecording: "Hagarika",
-    dimensions: "Ingano (ntibisabwa)",
-    length: "Uburebure",
-    width: "Ubugari",
-    height: "Ubuhagarike",
-    cm: "cm",
-    submit: "OHEREZA",
-    submitting: "Birimo koherezwa...",
-    success: "Byagenze neza!",
-    successMessage: "Ibikoresho byawe byoherejwe neza",
-    submitAnother: "Ohereza ikindi",
-    offline: "Nta interineti",
-    offlineMessage: "Bizasubizwa igihe interineti izagaruka",
-    uploadProgress: "Birimo koherezwa",
-    error: "Habaye ikosa",
-    retry: "Ongera ugerageze",
-    cameraError: "Ntibishoboka kubona kamera",
-    permissionDenied: "Nta burenganzira bwo gukoresha kamera",
-    positionGuide: "Shyira igikoresho hagati",
-    photoSaved: "Ifoto yabitswe",
-    language: "Ururimi"
-  },
   en: {
     appName: "AI Artisan",
     welcome: "Show us what you make",
@@ -89,8 +49,8 @@ var translations = {
   },
   fr: {
     appName: "AI Artisan",
-    welcome: "Montrez-nous ce que vous cr\xE9ez",
-    welcomeSub: "Capturez des photos de vos cr\xE9ations de meubles",
+    welcome: "Montrez-nous ce que vous fabriquez",
+    welcomeSub: "Prenez des photos de vos cr\xE9ations de meubles",
     start: "COMMENCER",
     captureTitle: "Capturer des Photos",
     captureInstructions: "Prenez 4 photos de votre produit",
@@ -113,69 +73,27 @@ var translations = {
     cm: "cm",
     submit: "SOUMETTRE",
     submitting: "Envoi en cours...",
-    success: "Succ\xE8s!",
+    success: "Succ\xE8s !",
     successMessage: "Votre produit a \xE9t\xE9 soumis",
     submitAnother: "Soumettre un autre",
     offline: "Pas d'internet",
-    offlineMessage: "R\xE9essayera quand la connexion reviendra",
-    uploadProgress: "T\xE9l\xE9chargement",
-    error: "Erreur survenue",
+    offlineMessage: "Nouvel essai \xE0 la reconnexion",
+    uploadProgress: "Envoi",
+    error: "Une erreur est survenue",
     retry: "R\xE9essayer",
     cameraError: "Impossible d'acc\xE9der \xE0 la cam\xE9ra",
     permissionDenied: "Permission cam\xE9ra refus\xE9e",
     positionGuide: "Positionnez le produit au centre",
     photoSaved: "Photo enregistr\xE9e",
     language: "Langue"
-  },
-  sw: {
-    appName: "AI Artisan",
-    welcome: "Tuonyeshe unachotengeneza",
-    welcomeSub: "Piga picha za samani zako",
-    start: "ANZA",
-    captureTitle: "Piga Picha",
-    captureInstructions: "Piga picha 4 za bidhaa yako",
-    angleFront: "Mbele",
-    angleLeft: "Kushoto",
-    angleBack: "Nyuma",
-    angleRight: "Kulia",
-    takePhoto: "Piga Picha",
-    retake: "Rudia",
-    next: "Endelea",
-    previous: "Rudi",
-    details: "Maelezo",
-    voiceRecord: "Maelezo ya sauti (si lazima)",
-    startRecording: "Anza kurekodi",
-    stopRecording: "Simamisha",
-    dimensions: "Vipimo (si lazima)",
-    length: "Urefu",
-    width: "Upana",
-    height: "Kimo",
-    cm: "cm",
-    submit: "TUMA",
-    submitting: "Inatumwa...",
-    success: "Imefanikiwa!",
-    successMessage: "Bidhaa yako imetumwa",
-    submitAnother: "Tuma nyingine",
-    offline: "Hakuna mtandao",
-    offlineMessage: "Itajaribu tena wakati mtandao utakapopatikana",
-    uploadProgress: "Inapakia",
-    error: "Hitilafu imetokea",
-    retry: "Jaribu tena",
-    cameraError: "Haiwezi kufikia kamera",
-    permissionDenied: "Ruhusa ya kamera imekataliwa",
-    positionGuide: "Weka bidhaa katikati",
-    photoSaved: "Picha imehifadhiwa",
-    language: "Lugha"
   }
 };
 var languages = [
-  { code: "rw", name: "Kinyarwanda" },
   { code: "en", name: "English" },
-  { code: "fr", name: "Fran\xE7ais" },
-  { code: "sw", name: "Kiswahili" }
+  { code: "fr", name: "Fran\xE7ais" }
 ];
 function getTranslation(lang, key) {
-  return translations[lang]?.[key] || translations.rw[key] || key;
+  return translations[lang]?.[key] || translations.en[key] || key;
 }
 
 // src/imageUtils.js
@@ -787,7 +705,7 @@ function UploadOverlay({ t, progress, offline }) {
   ] }) }) });
 }
 function App() {
-  const [lang, setLang] = useState(() => localStorage.getItem("artisan-lang") || "rw");
+  const [lang, setLang] = useState(() => localStorage.getItem("artisan-lang") === "fr" ? "fr" : "en");
   const [screen, setScreen] = useState("welcome");
   const [photos, setPhotos] = useState({});
   const [currentAngle, setCurrentAngle] = useState(0);
