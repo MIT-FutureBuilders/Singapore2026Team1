@@ -1,161 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="rw">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Browser Photogrammetry — Camera to 3D Model</title>
-<link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1a5f2a" />
+  <meta name="description" content="AI Artisan - Show us what you make" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AI Artisan</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./src/style.css" />
 </head>
 <body>
-<div class="app">
-  <header>
-    <h1>Browser Photogrammetry</h1>
-    <p class="subtitle">Capture photos from multiple angles → reconstruct 3D point cloud → export OBJ/STL</p>
-  </header>
-
-  <main class="layout">
-    <!-- Camera / Capture Panel -->
-    <section class="panel capture-panel" id="capturePanel">
-      <div class="panel-header">
-        <h2>1. Capture</h2>
-        <span class="badge" id="captureStatus">Ready</span>
-      </div>
-
-      <div class="video-wrapper">
-        <video id="video" playsinline autoplay muted></video>
-        <canvas id="overlayCanvas" class="overlay-canvas"></canvas>
-      </div>
-
-      <div class="capture-controls">
-        <button class="btn btn-primary" id="btnStartCamera">Start Camera</button>
-        <button class="btn btn-capture" id="btnCapture" disabled>
-          <span class="camera-icon"></span> Capture Photo
-        </button>
-        <button class="btn btn-secondary" id="btnClear" disabled>Clear All</button>
-      </div>
-
-      <div class="capture-upload">
-        <label class="btn btn-upload" for="imageUpload" title="Upload photos of your object">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Upload Photos
-        </label>
-        <input type="file" id="imageUpload" accept="image/*" multiple style="display:none" />
-        <span class="hint" style="margin-left:8px; font-size:0.85rem; opacity:0.7;">or drag & drop images here</span>
-      </div>
-
-      <div class="capture-info">
-        <div class="info-row">
-          <span class="label">Photos captured:</span>
-          <span class="value" id="photoCount">0</span>
-          <span class="hint">(8–20 recommended, full 360°)</span>
-        </div>
-        <div class="info-row">
-          <span class="label">Min overlap:</span>
-          <span class="value" id="overlapStatus">—</span>
-        </div>
-      </div>
-
-      <div class="thumbnails" id="thumbnails" role="list" aria-label="Captured photos"></div>
-    </section>
-
-    <!-- Processing / Reconstruction Panel -->
-    <section class="panel process-panel" id="processPanel">
-      <div class="panel-header">
-        <h2>2. Reconstruct</h2>
-        <span class="badge" id="processStatus">Waiting</span>
-      </div>
-
-      <div class="settings">
-        <details open>
-          <summary>Settings</summary>
-          <div class="setting-row">
-            <label for="maxFeatures">Max features per image</label>
-            <input type="range" id="maxFeatures" min="500" max="5000" value="2000" step="500">
-            <span class="val" id="maxFeaturesVal">2000</span>
-          </div>
-          <div class="setting-row">
-            <label for="matchThreshold">Match ratio threshold (Lowe's)</label>
-            <input type="range" id="matchThreshold" min="0.6" max="0.95" value="0.75" step="0.05">
-            <span class="val" id="matchThresholdVal">0.75</span>
-          </div>
-          <div class="setting-row">
-            <label for="minMatches">Min matches per pair</label>
-            <input type="range" id="minMatches" min="10" max="100" value="20" step="5">
-            <span class="val" id="minMatchesVal">20</span>
-          </div>
-          <div class="setting-row">
-            <label for="depthMethod">Depth method</label>
-            <select id="depthMethod">
-              <option value="triangulation">Multi-view triangulation (fast)</option>
-              <option value="patchmatch">PatchMatch stereo (slower, denser)</option>
-            </select>
-          </div>
-        </details>
-      </div>
-
-      <div class="process-controls">
-        <button class="btn btn-primary" id="btnReconstruct" disabled>Reconstruct 3D Model</button>
-        <button class="btn btn-secondary" id="btnCancel" disabled style="display:none">Cancel</button>
-      </div>
-
-      <div class="progress" id="progressContainer" style="display:none">
-        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-        <div class="progress-text" id="progressText">Initializing…</div>
-      </div>
-
-      <div class="results" id="results" style="display:none">
-        <div class="result-stats">
-          <div class="stat"><span class="stat-val" id="statPoints">0</span><span class="stat-label">Points</span></div>
-          <div class="stat"><span class="stat-val" id="statCameras">0</span><span class="stat-label">Cameras</span></div>
-          <div class="stat"><span class="stat-val" id="statTime">0s</span><span class="stat-label">Time</span></div>
-        </div>
-        <div class="export-controls">
-          <button class="btn btn-export" id="btnExportOBJ">Export OBJ</button>
-          <button class="btn btn-export" id="btnExportPLY">Export PLY</button>
-          <button class="btn btn-export" id="btnExportSTL">Export STL (ASCII)</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3D Viewer Panel -->
-    <section class="panel viewer-panel" id="viewerPanel">
-      <div class="panel-header">
-        <h2>3. View & Inspect</h2>
-        <span class="badge" id="viewerStatus">No model</span>
-      </div>
-      <div class="viewer-wrapper">
-        <canvas id="viewerCanvas"></canvas>
-        <div class="viewer-hud">
-          <div class="hud-item"><kbd>Orbit</kbd> Left drag</div>
-          <div class="hud-item"><kbd>Pan</kbd> Right drag / Shift+Left</div>
-          <div class="hud-item"><kbd>Zoom</kbd> Wheel / Pinch</div>
-          <div class="hud-item"><kbd>Reset</kbd> <kbd>R</kbd></div>
-        </div>
-      </div>
-      <div class="viewer-controls">
-        <label class="toggle"><input type="checkbox" id="showCameras" checked> Show camera positions</label>
-        <label class="toggle"><input type="checkbox" id="showPoints" checked> Show point cloud</label>
-        <label class="toggle"><input type="checkbox" id="colorPoints"> Color points</label>
-        <label class="toggle"><input type="checkbox" id="pointSize"> Point size</label>
-        <input type="range" id="pointSizeRange" min="1" max="5" value="2" style="width:80px">
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <p>Runs entirely in-browser (WebGL2 + Web Workers). No server, no uploads. For best results: good lighting, textured object, 30–50° between shots, 60–80% overlap.</p>
-  </footer>
-</div>
-
-<!-- Three.js from CDN (ESM) -->
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://esm.sh/three@0.165.0",
-    "three/addons/": "https://esm.sh/three@0.165.0/addons/"
-  }
-}
-</script>
-<script type="module" src="script.js"></script>
+  <div id="root"></div>
+  <script type="module" src="./dist/main.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>

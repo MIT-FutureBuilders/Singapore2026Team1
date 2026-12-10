@@ -1,0 +1,18 @@
+{
+  "name": "ai-artisan",
+  "version": "1.0.0",
+  "description": "AI Artisan Design Platform - Mobile PWA for artisans",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "watch": "node build.js --watch",
+    "dev": "node build.js --watch",
+    "preview": "vre run index.html",
+    "start": "npm run build && vre run index.html",
+    "server": "npm run build && node server.js"
+  },
+  "devDependencies": {
+    "esbuild": "latest"
+  }
+}
