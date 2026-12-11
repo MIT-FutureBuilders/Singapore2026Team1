@@ -10,9 +10,9 @@
     "dev": "node build.js --watch",
     "preview": "vre run index.html",
     "start": "npm run build && vre run index.html",
-    "server": "npm run build && node server.js"
+    "server": "npm run build && node dev-server.js"
   },
   "devDependencies": {
-    "esbuild": "latest"
+    "esbuild": "^0.25.0"
   }
 }

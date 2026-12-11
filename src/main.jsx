@@ -1,12 +1,8 @@
 import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client';
 import { createElement } from 'https://esm.sh/react@18.3.1';
-import App from './App.jsx';
+import Portal from './Portal.jsx';
 import { initDB } from './db.js';
+import './portal.css';
 
-// Initialize IndexedDB before rendering
-initDB().then(() => {
-  createRoot(document.getElementById('root')).render(createElement(App));
-}).catch(err => {
-  console.error('Failed to initialize database:', err);
-  createRoot(document.getElementById('root')).render(createElement(App));
-});
+const render = () => createRoot(document.getElementById('root')).render(createElement(Portal));
+initDB().then(render).catch(err => { console.error('DB init failed:', err); render(); });

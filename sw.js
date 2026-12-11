@@ -1,10 +1,9 @@
 // Service Worker for AI Artisan PWA
-const CACHE_NAME = 'artisan-v1';
+const CACHE_NAME = 'artisan-v2';
 const ASSETS = [
   './',
   './index.html',
   './src/style.css',
-  './dist/main.js',
   './manifest.json',
   './icons/icon.svg'
 ];
@@ -33,8 +32,8 @@ self.addEventListener('fetch', (e) => {
     );
     return;
   }
-  // Cache-first for assets
+  // Network-first so new deploys are never hidden by stale cache
   e.respondWith(
-    caches.match(e.request).then((cached) => cached || fetch(e.request))
+    fetch(e.request).catch(() => caches.match(e.request))
   );
 });

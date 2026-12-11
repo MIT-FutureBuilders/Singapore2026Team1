@@ -2,6 +2,16 @@
 import { createRoot } from "https://esm.sh/react-dom@18.3.1/client";
 import { createElement } from "https://esm.sh/react@18.3.1";
 
+// src/Portal.jsx
+import { useState as useState2, useEffect as useEffect2, useRef } from "https://esm.sh/react@18.3.1";
+
+// src/supabase.js
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+var url = "";
+var key = "";
+var isSupabaseConfigured = Boolean(url && key);
+var supabase = isSupabaseConfigured ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
+
 // src/App.jsx
 import { useState, useEffect, useCallback } from "https://esm.sh/react@18.3.1";
 
@@ -92,17 +102,17 @@ var languages = [
   { code: "en", name: "English" },
   { code: "fr", name: "Fran\xE7ais" }
 ];
-function getTranslation(lang, key) {
-  return translations[lang]?.[key] || translations.en[key] || key;
+function getTranslation(lang, key2) {
+  return translations[lang]?.[key2] || translations.en[key2] || key2;
 }
 
 // src/imageUtils.js
 async function compressImage(blob, targetSizeKB = 300, maxWidth = 1200) {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    const url = URL.createObjectURL(blob);
+    const url2 = URL.createObjectURL(blob);
     img.onload = async () => {
-      URL.revokeObjectURL(url);
+      URL.revokeObjectURL(url2);
       let width = img.width;
       let height = img.height;
       if (width > maxWidth) {
@@ -145,10 +155,10 @@ async function compressImage(blob, targetSizeKB = 300, maxWidth = 1200) {
       resolve(result);
     };
     img.onerror = () => {
-      URL.revokeObjectURL(url);
+      URL.revokeObjectURL(url2);
       reject(new Error("Failed to load image"));
     };
-    img.src = url;
+    img.src = url2;
   });
 }
 function blobToDataURL(blob) {
@@ -337,7 +347,7 @@ var ANGLE_ICONS = {
   right: "\u25B6"
 };
 function useT(lang) {
-  return useCallback((key) => getTranslation(lang, key), [lang]);
+  return useCallback((key2) => getTranslation(lang, key2), [lang]);
 }
 function WelcomeScreen({ t, onStart, lang, setLang }) {
   return /* @__PURE__ */ jsxs("div", { className: "screen welcome-screen", children: [
@@ -361,7 +371,7 @@ function CaptureScreen({ t, photos, setPhotos, currentAngle, setCurrentAngle, on
   const [cameraError, setCameraError] = useState(null);
   const [preview, setPreview] = useState(null);
   const videoRef = useCallback((node) => {
-    if (node && stream) {
+    if (node && stream instanceof MediaStream) {
       node.srcObject = stream;
     }
   }, [stream]);
@@ -388,7 +398,7 @@ function CaptureScreen({ t, photos, setPhotos, currentAngle, setCurrentAngle, on
     }
     startCamera();
     return () => {
-      if (activeStream) {
+      if (activeStream && typeof activeStream.getTracks === "function") {
         activeStream.getTracks().forEach((track) => track.stop());
       }
     };
@@ -561,9 +571,9 @@ function DetailsScreen({ t, voice, setVoice, dimensions, setDimensions, onSubmit
       setVoicePreview(null);
     }
   };
-  const updateDimension = (key, value) => {
+  const updateDimension = (key2, value) => {
     const num = value === "" ? "" : parseInt(value, 10) || 0;
-    setDimensions((prev) => ({ ...prev, [key]: num }));
+    setDimensions((prev) => ({ ...prev, [key2]: num }));
   };
   return /* @__PURE__ */ jsxs("div", { className: "screen details-screen", children: [
     /* @__PURE__ */ jsxs("div", { className: "capture-header", children: [
@@ -735,7 +745,7 @@ function App() {
   }, [offline]);
   const retryPendingSubmissions = async () => {
     try {
-      const pending = getPendingSubmissions();
+      const pending = getPendingSubmissions() || [];
       for (const item of pending) {
         try {
           uploadSubmission(item, () => {
@@ -839,11 +849,269 @@ function App() {
   ] });
 }
 
+// src/Portal.jsx
+import { Fragment as Fragment2, jsx as jsx2, jsxs as jsxs2 } from "https://esm.sh/react@18.3.1/jsx-runtime";
+var viewerLoaded = false;
+function loadViewer() {
+  if (viewerLoaded) return;
+  viewerLoaded = true;
+  const s = document.createElement("script");
+  s.type = "module";
+  s.src = "https://esm.sh/@google/model-viewer@3";
+  document.head.appendChild(s);
+}
+async function signed(bucket, path) {
+  const { data } = supabase.storage.from(bucket).createSignedUrl(path, 3600);
+  return data?.signedUrl || null;
+}
+function Auth() {
+  const [mode, setMode] = useState2("in");
+  const [role, setRole] = useState2("designer");
+  const [name, setName] = useState2("");
+  const [email, setEmail] = useState2("");
+  const [pw, setPw] = useState2("");
+  const [err, setErr] = useState2("");
+  const [info, setInfo] = useState2("");
+  const [busy, setBusy] = useState2(false);
+  const go = async (e) => {
+    e.preventDefault();
+    setErr("");
+    setInfo("");
+    setBusy(true);
+    const r = mode === "in" ? supabase.auth.signInWithPassword({ email, password: pw }) : supabase.auth.signUp({ email, password: pw, options: { data: { role, display_name: name } } });
+    setBusy(false);
+    if (r.error) setErr(r.error.message);
+    else if (mode === "up" && !r.data.session) setInfo("Check your email to confirm your account, then sign in.");
+  };
+  return /* @__PURE__ */ jsxs2("div", { className: "p-wrap", children: [
+    /* @__PURE__ */ jsx2("h1", { children: "AI Artisan" }),
+    /* @__PURE__ */ jsxs2("form", { className: "p-card", onSubmit: go, children: [
+      /* @__PURE__ */ jsx2("h3", { children: mode === "in" ? "Sign in" : "Create account" }),
+      mode === "up" && /* @__PURE__ */ jsxs2(Fragment2, { children: [
+        /* @__PURE__ */ jsxs2("div", { className: "p-roles", children: [
+          /* @__PURE__ */ jsxs2("button", { type: "button", className: role === "designer" ? "on" : "", onClick: () => setRole("designer"), children: [
+            "\u{1F6E0} Designer",
+            /* @__PURE__ */ jsx2("br", {}),
+            /* @__PURE__ */ jsx2("small", { children: "I make products" })
+          ] }),
+          /* @__PURE__ */ jsxs2("button", { type: "button", className: role === "investor" ? "on" : "", onClick: () => setRole("investor"), children: [
+            "\u{1F4BC} Investor",
+            /* @__PURE__ */ jsx2("br", {}),
+            /* @__PURE__ */ jsx2("small", { children: "I back products" })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx2("input", { className: "p-in", placeholder: "Your name", value: name, onChange: (e) => setName(e.target.value), required: true })
+      ] }),
+      /* @__PURE__ */ jsx2("input", { className: "p-in", type: "email", placeholder: "Email", value: email, onChange: (e) => setEmail(e.target.value), required: true }),
+      /* @__PURE__ */ jsx2("input", { className: "p-in", type: "password", placeholder: "Password (min 6)", minLength: 6, value: pw, onChange: (e) => setPw(e.target.value), required: true }),
+      err && /* @__PURE__ */ jsx2("div", { className: "p-err", children: err }),
+      info && /* @__PURE__ */ jsx2("div", { className: "p-muted", children: info }),
+      /* @__PURE__ */ jsx2("button", { className: "p-btn", disabled: busy, children: mode === "in" ? "Sign in" : "Sign up" }),
+      " ",
+      /* @__PURE__ */ jsx2("button", { type: "button", className: "p-btn alt", onClick: () => {
+        setMode(mode === "in" ? "up" : "in");
+        setErr("");
+      }, children: mode === "in" ? "New here? Sign up" : "Have an account? Sign in" })
+    ] })
+  ] });
+}
+function Viewer({ s }) {
+  const [url2, setUrl] = useState2(null);
+  useEffect2(() => {
+    loadViewer();
+    if (s.model_storage_path) signed("product-models", s.model_storage_path).then(setUrl);
+  }, [s.model_storage_path]);
+  if (!s.model_storage_path) return null;
+  if (!url2) return /* @__PURE__ */ jsx2("div", { className: "p-muted", children: "Loading 3D model\u2026" });
+  return /* @__PURE__ */ jsx2("model-viewer", { src: url2, "camera-controls": true, "auto-rotate": true, "shadow-intensity": "1" });
+}
+function Photos({ id }) {
+  const [urls, setUrls] = useState2([]);
+  useEffect2(() => {
+    (async () => {
+      const { data } = supabase.from("submission_photos").select("storage_path").eq("submission_id", id);
+      setUrls(Promise.all((data || []).map((p) => signed("submission-photos", p.storage_path))).filter(Boolean));
+    })();
+  }, [id]);
+  return /* @__PURE__ */ jsx2("div", { className: "p-photos", children: urls.map((u) => /* @__PURE__ */ jsx2("img", { src: u, alt: "" }, u)) });
+}
+function Chat({ submission, me, investorId }) {
+  const [msgs, setMsgs] = useState2([]);
+  const [text, setText] = useState2("");
+  const end = useRef(null);
+  const load = async () => {
+    const { data } = supabase.from("messages").select("*").eq("submission_id", submission.id).eq("investor_id", investorId).order("created_at");
+    setMsgs(data || []);
+  };
+  useEffect2(() => {
+    load();
+    const t = setInterval(load, 5e3);
+    return () => clearInterval(t);
+  }, [submission.id, investorId]);
+  useEffect2(() => {
+    end.current?.scrollIntoView();
+  }, [msgs.length]);
+  const send = async (e) => {
+    e.preventDefault();
+    const body = text.trim();
+    if (!body) return;
+    setText("");
+    supabase.from("messages").insert({ submission_id: submission.id, investor_id: investorId, sender_id: me.id, body });
+    load();
+  };
+  return /* @__PURE__ */ jsxs2("div", { children: [
+    /* @__PURE__ */ jsxs2("div", { className: "p-msgs", children: [
+      msgs.map((m) => /* @__PURE__ */ jsx2("div", { className: "p-msg" + (m.sender_id === me.id ? " me" : ""), children: m.body }, m.id)),
+      /* @__PURE__ */ jsx2("div", { ref: end })
+    ] }),
+    /* @__PURE__ */ jsxs2("form", { onSubmit: send, style: { display: "flex", gap: 6 }, children: [
+      /* @__PURE__ */ jsx2("input", { className: "p-in", style: { margin: 0 }, value: text, onChange: (e) => setText(e.target.value), placeholder: "Write a message\u2026" }),
+      /* @__PURE__ */ jsx2("button", { className: "p-btn", children: "Send" })
+    ] })
+  ] });
+}
+function Detail({ id, me, role, onBack }) {
+  const [s, setS] = useState2(null);
+  const [threads, setThreads] = useState2([]);
+  const [active, setActive] = useState2(null);
+  const [err, setErr] = useState2("");
+  const load = async () => {
+    const { data } = supabase.from("submissions").select("*").eq("id", id).single();
+    setS(data);
+    return data;
+  };
+  const poll = async () => {
+    const d = load();
+    if (d?.status === "Processing" && d.neural4d_task_id) {
+      const { data: { session } } = supabase.auth.getSession();
+      fetch(`/.netlify/functions/neural4d?action=status&id=${id}`, { headers: { Authorization: `Bearer ${session.access_token}` } }).then(() => load()).catch(() => {
+      });
+    }
+  };
+  useEffect2(() => {
+    poll();
+    const t = setInterval(poll, 8e3);
+    return () => clearInterval(t);
+  }, [id]);
+  useEffect2(() => {
+    if (!s) return;
+    if (role === "investor") {
+      setActive(me.id);
+      return;
+    }
+    supabase.from("messages").select("investor_id").eq("submission_id", id).then(({ data }) => {
+      const ids = [...new Set((data || []).map((m) => m.investor_id))];
+      setThreads(ids);
+      if (ids.length && !active) setActive(ids[0]);
+    });
+  }, [s?.id, role]);
+  const start = async () => {
+    setErr("");
+    const { data: { session } } = supabase.auth.getSession();
+    const r = fetch("/.netlify/functions/neural4d?action=start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+      body: JSON.stringify({ submissionId: id })
+    });
+    if (!r.ok) setErr(r.text().slice(0, 300));
+    load();
+  };
+  if (!s) return /* @__PURE__ */ jsx2("div", { className: "p-wrap", children: "Loading\u2026" });
+  return /* @__PURE__ */ jsxs2("div", { className: "p-wrap", children: [
+    /* @__PURE__ */ jsx2("button", { className: "p-btn alt", onClick: onBack, children: "\u2190 Back" }),
+    /* @__PURE__ */ jsxs2("div", { className: "p-card", style: { marginTop: 12 }, children: [
+      /* @__PURE__ */ jsxs2("h3", { children: [
+        s.product_name || "Untitled design",
+        " ",
+        /* @__PURE__ */ jsx2("span", { className: "p-badge " + s.status, children: s.status })
+      ] }),
+      s.description && /* @__PURE__ */ jsx2("p", { children: s.description }),
+      s.materials && /* @__PURE__ */ jsxs2("p", { className: "p-muted", children: [
+        "Materials: ",
+        s.materials
+      ] }),
+      /* @__PURE__ */ jsx2("p", { className: "p-muted", children: [s.length_cm, s.width_cm, s.depth_cm].some(Boolean) && `${s.length_cm ?? "?"} \xD7 ${s.width_cm ?? "?"} \xD7 ${s.depth_cm ?? "?"} cm` }),
+      /* @__PURE__ */ jsx2(Viewer, { s }),
+      role === "designer" && s.status === "Processing" && /* @__PURE__ */ jsx2("p", { className: "p-muted", children: "Generating your 3D model\u2026 this page updates automatically." }),
+      s.error_message && /* @__PURE__ */ jsx2("div", { className: "p-err", children: s.error_message }),
+      err && /* @__PURE__ */ jsx2("div", { className: "p-err", children: err }),
+      role === "designer" && (s.status === "Failed" || s.status === "Submitted") && /* @__PURE__ */ jsxs2("button", { className: "p-btn", onClick: start, children: [
+        "Generate 3D model",
+        s.status === "Failed" ? " (try again)" : ""
+      ] }),
+      /* @__PURE__ */ jsx2(Photos, { id })
+    ] }),
+    s.status === "Completed" && /* @__PURE__ */ jsxs2("div", { className: "p-card", children: [
+      /* @__PURE__ */ jsx2("h3", { children: role === "investor" ? "Message the designer" : "Messages from investors" }),
+      role === "designer" && threads.length > 1 && /* @__PURE__ */ jsx2("select", { className: "p-in", value: active || "", onChange: (e) => setActive(e.target.value), children: threads.map((t, i) => /* @__PURE__ */ jsxs2("option", { value: t, children: [
+        "Investor ",
+        i + 1
+      ] }, t)) }),
+      active ? /* @__PURE__ */ jsx2(Chat, { submission: s, me, investorId: active }) : /* @__PURE__ */ jsx2("p", { className: "p-muted", children: "No messages yet." })
+    ] })
+  ] });
+}
+function List({ role, onOpen }) {
+  const [rows, setRows] = useState2(null);
+  useEffect2(() => {
+    supabase.from("submissions").select("id,product_name,status,created_at,length_cm,width_cm,depth_cm").order("created_at", { ascending: false }).then(({ data }) => setRows(data || []));
+  }, [role]);
+  if (!rows) return /* @__PURE__ */ jsx2("div", { className: "p-wrap", children: "Loading\u2026" });
+  return /* @__PURE__ */ jsxs2("div", { className: "p-wrap", children: [
+    /* @__PURE__ */ jsx2("h2", { children: role === "investor" ? "Browse designs" : "My designs" }),
+    !rows.length && /* @__PURE__ */ jsx2("p", { className: "p-muted", children: role === "investor" ? "No completed designs yet." : "Nothing yet. Tap \u201CNew design\u201D." }),
+    /* @__PURE__ */ jsx2("div", { className: "p-grid", children: rows.map((r) => /* @__PURE__ */ jsxs2("button", { className: "p-card p-item", onClick: () => onOpen(r.id), children: [
+      /* @__PURE__ */ jsx2("h3", { children: r.product_name || "Untitled design" }),
+      /* @__PURE__ */ jsx2("span", { className: "p-badge " + r.status, children: r.status }),
+      /* @__PURE__ */ jsx2("div", { className: "p-muted", children: new Date(r.created_at).toLocaleDateString() })
+    ] }, r.id)) })
+  ] });
+}
+function Portal() {
+  const [session, setSession] = useState2(void 0);
+  const [role, setRole] = useState2(null);
+  const [tab, setTab] = useState2("list");
+  const [openId, setOpenId] = useState2(null);
+  useEffect2(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data: data2 }) => setSession(data2.session));
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  useEffect2(() => {
+    if (!session) {
+      setRole(null);
+      return;
+    }
+    supabase.from("profiles").select("role").eq("id", session.user.id).maybeSingle().then(({ data }) => setRole(data?.role || "designer"));
+  }, [session?.user?.id]);
+  if (!isSupabaseConfigured) return /* @__PURE__ */ jsx2("div", { className: "p-wrap", children: /* @__PURE__ */ jsx2("div", { className: "p-card p-err", children: "Supabase is not configured (VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY missing at build time)." }) });
+  if (session === void 0) return /* @__PURE__ */ jsx2("div", { className: "p-wrap", children: "Loading\u2026" });
+  if (!session) return /* @__PURE__ */ jsx2("div", { className: "portal", children: /* @__PURE__ */ jsx2(Auth, {}) });
+  if (!role) return /* @__PURE__ */ jsx2("div", { className: "p-wrap", children: "Loading\u2026" });
+  const me = session.user;
+  const goto = (t) => {
+    setTab(t);
+    setOpenId(null);
+  };
+  return /* @__PURE__ */ jsxs2("div", { className: "portal", children: [
+    /* @__PURE__ */ jsxs2("div", { className: "p-bar", children: [
+      /* @__PURE__ */ jsxs2("b", { children: [
+        "AI Artisan \xB7 ",
+        role === "investor" ? "Investor" : "Designer"
+      ] }),
+      /* @__PURE__ */ jsx2("button", { className: "p-tab" + (tab === "list" ? " on" : ""), onClick: () => goto("list"), children: role === "investor" ? "Browse" : "My designs" }),
+      role === "designer" && /* @__PURE__ */ jsx2("button", { className: "p-tab" + (tab === "new" ? " on" : ""), onClick: () => goto("new"), children: "New design" }),
+      /* @__PURE__ */ jsx2("button", { onClick: () => supabase.auth.signOut(), children: "Sign out" })
+    ] }),
+    tab === "new" && role === "designer" ? /* @__PURE__ */ jsx2(App, {}) : openId ? /* @__PURE__ */ jsx2(Detail, { id: openId, me, role, onBack: () => setOpenId(null) }) : /* @__PURE__ */ jsx2(List, { role, onOpen: setOpenId })
+  ] });
+}
+
 // src/main.jsx
-initDB().then(() => {
-  createRoot(document.getElementById("root")).render(createElement(App));
-}).catch((err) => {
-  console.error("Failed to initialize database:", err);
-  createRoot(document.getElementById("root")).render(createElement(App));
+var render = () => createRoot(document.getElementById("root")).render(createElement(Portal));
+initDB().then(render).catch((err) => {
+  console.error("DB init failed:", err);
+  render();
 });
 //# sourceMappingURL=main.js.map

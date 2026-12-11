@@ -50,7 +50,7 @@ function CaptureScreen({ t, photos, setPhotos, currentAngle, setCurrentAngle, on
   const [cameraError, setCameraError] = useState(null);
   const [preview, setPreview] = useState(null);
   const videoRef = useCallback(node => {
-    if (node && stream) {
+    if (node && stream instanceof MediaStream) {
       node.srcObject = stream;
     }
   }, [stream]);
@@ -83,7 +83,7 @@ function CaptureScreen({ t, photos, setPhotos, currentAngle, setCurrentAngle, on
     startCamera();
     
     return () => {
-      if (activeStream) {
+      if (activeStream && typeof activeStream.getTracks === 'function') {
         activeStream.getTracks().forEach(track => track.stop());
       }
     };
@@ -488,7 +488,7 @@ export default function App() {
 
   const retryPendingSubmissions = async () => {
     try {
-      const pending = await getPendingSubmissions();
+      const pending = await getPendingSubmissions() || [];
       for (const item of pending) {
         try {
           await uploadSubmission(item, () => {});

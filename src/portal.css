@@ -1,0 +1,28 @@
+.portal{min-height:100vh;background:#f6f4ee;color:#1d2a1f;font-family:system-ui,sans-serif}
+.p-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1a5f2a;color:#fff;position:sticky;top:0;z-index:5}
+.p-bar b{flex:1}
+.p-bar button,.p-tab{background:transparent;border:0;color:inherit;font:inherit;padding:8px 10px;border-radius:8px;cursor:pointer}
+.p-tab.on{background:rgba(255,255,255,.22)}
+.p-wrap{max-width:720px;margin:0 auto;padding:16px}
+.p-card{background:#fff;border:1px solid #e1dccd;border-radius:12px;padding:14px;margin-bottom:12px}
+.p-card h3{margin:0 0 6px}
+.p-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.p-item{cursor:pointer;text-align:left}
+.p-item:hover{border-color:#1a5f2a}
+.p-in{width:100%;padding:11px;margin:6px 0;border:1px solid #c9c3b0;border-radius:8px;font:inherit;box-sizing:border-box}
+.p-btn{background:#1a5f2a;color:#fff;border:0;border-radius:8px;padding:11px 16px;font:inherit;cursor:pointer}
+.p-btn.alt{background:#e8e3d3;color:#1d2a1f}
+.p-btn:disabled{opacity:.5}
+.p-err{color:#b3261e;margin:6px 0}
+.p-muted{color:#6b705f;font-size:.9em}
+.p-badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.8em;background:#e8e3d3}
+.p-badge.Completed{background:#cfe9d4}.p-badge.Failed{background:#f6d2cf}.p-badge.Processing{background:#fbe8b8}
+.p-roles{display:flex;gap:8px;margin:8px 0}
+.p-roles button{flex:1;padding:12px;border:2px solid #c9c3b0;border-radius:10px;background:#fff;font:inherit;cursor:pointer}
+.p-roles button.on{border-color:#1a5f2a;background:#e6f3e8}
+model-viewer{width:100%;height:340px;background:#ece8da;border-radius:10px}
+.p-photos{display:flex;gap:6px;overflow-x:auto;margin-top:8px}
+.p-photos img{height:80px;border-radius:6px}
+.p-msgs{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.p-msg{padding:7px 10px;border-radius:10px;background:#ece8da;max-width:80%;align-self:flex-start}
+.p-msg.me{background:#cfe9d4;align-self:flex-end}
