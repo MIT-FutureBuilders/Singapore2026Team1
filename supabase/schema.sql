@@ -48,3 +48,4 @@ create policy "artisans upload own photos" on storage.objects
 create policy "artisans read own photo files" on storage.objects
   for select to authenticated using (
     bucket_id = 'submission-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+alter table submissions add column if not exists model_status text;

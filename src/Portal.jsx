@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'https://esm.sh/react@18.3.1';
 import { supabase, isSupabaseConfigured } from './supabase.js';
+import DemoViewer from './DemoViewer.jsx';
+const DEMO_MODEL_URL = '/demo-model.glb';
 
 let viewerLoaded = false;
 function loadViewer() {
@@ -70,14 +72,9 @@ function Auth({ onAuth }) {
 
 // ─── 3D Model Viewer ─────────────────────────────────────────────────────────
 function Viewer({ modelPath, modelUrl }) {
-  const [url, setUrl] = useState(modelUrl || null);
-  useEffect(() => {
-    loadViewer();
-    if (modelUrl) { setUrl(modelUrl); return; }
-    if (modelPath) signed('product-models', modelPath).then(setUrl);
-  }, [modelPath, modelUrl]);
-  if (!url) return <div className="p-muted">No 3D model yet</div>;
-  return <model-viewer src={url} camera-controls auto-rotate shadow-intensity="1" style={{ width: '100%', height: 300, background: '#1a1a1a', borderRadius: 8 }} />;
+  const p = modelUrl || modelPath;
+  if (!p) return <div className="p-muted">No 3D model yet</div>;
+  return <DemoViewer modelUrl={p.startsWith('/') ? p : DEMO_MODEL_URL} />;
 }
 
 // ─── Photo Grid ──────────────────────────────────────────────────────────────
@@ -201,42 +198,11 @@ function CaptureFlow({ me, onComplete, onCancel }) {
   const cancelRef = useRef(false);
   useEffect(() => () => { cancelRef.current = true; }, []);
 
+  // DEMO MODE: every submission uses the same pre-made model. For real generation, replace this with the API call.
   const generate3D = async () => {
-    setStep('generating');
-    setGenerating(true);
     setGenError(null);
-    cancelRef.current = false;
-    try {
-      const images = {};
-      for (const a of ANGLES) if (photos[a]) images[a] = await toDataUrl(photos[a]);
-      const res = await fetch('/.netlify/functions/model3d?action=start', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ images })
-      });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.taskId) throw new Error(j.error || ('Could not start 3D generation (' + res.status + ')'));
-      const started = Date.now();
-      while (!cancelRef.current) {
-        await new Promise(r => setTimeout(r, 5000));
-        if (cancelRef.current) return;
-        if (Date.now() - started > 15 * 60 * 1000) throw new Error('Timed out waiting for the 3D model');
-        const sr = await fetch('/.netlify/functions/model3d?action=status&id=' + encodeURIComponent(j.taskId));
-        const sj = await sr.json().catch(() => ({}));
-        if (sj.status === 'failed') throw new Error(sj.error || 'Generation failed');
-        if (sj.status === 'succeeded') {
-          let blob;
-          try { const m = await fetch(sj.glbUrl); if (!m.ok) throw new Error('x'); blob = await m.blob(); }
-          catch { const m = await fetch('/.netlify/functions/model3d?action=model&url=' + encodeURIComponent(sj.glbUrl)); if (!m.ok) throw new Error('Could not download the 3D model'); blob = await m.blob(); }
-          setGlbBlob(blob);
-          setModelUrl(URL.createObjectURL(blob));
-          setGenerating(false);
-          setStep('review');
-          return;
-        }
-      }
-    } catch (e) {
-      setGenError(e.message);
-      setGenerating(false);
-    }
+    setModelUrl(DEMO_MODEL_URL);
+    setStep('review');
   };
 
   const approveModel = () => setStep('details');
@@ -271,13 +237,8 @@ function CaptureFlow({ me, onComplete, onCancel }) {
         const { error: pErr } = await supabase.from('submission_photos').insert({ submission_id: sid, angle, storage_path: path });
         if (pErr) throw new Error(pErr.message);
       }
-      if (glbBlob) {
-        const mpath = `${me.id}/${sid}/model.glb`;
-        const { error: mErr } = await supabase.storage.from('product-models').upload(mpath, glbBlob, { contentType: 'model/gltf-binary', upsert: true });
-        if (mErr) throw new Error(mErr.message);
-        const { error: uErr } = await supabase.from('submissions').update({ model_storage_path: mpath }).eq('id', sid);
-        if (uErr) throw new Error(uErr.message);
-      }
+      const { error: uErr } = await supabase.from('submissions').update({ model_storage_path: DEMO_MODEL_URL, model_status: 'demo' }).eq('id', sid);
+      if (uErr) throw new Error(uErr.message);
       onComplete();
     } catch (e) {
       setSaveError(e.message);

@@ -9,6 +9,11 @@
   directory = "netlify/functions"
 
 [[redirects]]
+  from = "/demo-model.glb"
+  to = "/public/demo-model.glb"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
