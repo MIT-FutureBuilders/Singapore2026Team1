@@ -207,93 +207,78 @@ function CaptureFlow({ me, onComplete, onCancel }) {
     if (currentAngle < ANGLES.length - 1) setCurrentAngle(currentAngle + 1);
   };
   const allPhotosTaken = ANGLES.every((a) => photos[a]);
+  const toDataUrl = (blob) => new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(blob);
+  });
+  const [glbBlob, setGlbBlob] = useState(null);
+  const cancelRef = useRef(false);
+  useEffect(() => () => {
+    cancelRef.current = true;
+  }, []);
   const generate3D = async () => {
     setStep("generating");
     setGenerating(true);
     setGenError(null);
+    cancelRef.current = false;
     try {
-      const { data: { session } } = supabase.auth.getSession();
-      if (!session) throw new Error("Please sign in again");
-      const { data: row, error: insertErr } = supabase.from("submissions").insert({
-        status: "Submitted",
-        is_draft: true
-        // Mark as draft until user approves
-      }).select("id").single();
-      if (insertErr) throw new Error(insertErr.message);
-      const sid = row.id;
-      for (const [angle, blob] of Object.entries(photos)) {
-        const path = `${me.id}/${sid}/${angle}.jpg`;
-        const { error: upErr } = supabase.storage.from("submission-photos").upload(path, blob, { contentType: "image/jpeg", upsert: true });
-        if (upErr) throw new Error(upErr.message);
-        const { error: photoErr } = supabase.from("submission_photos").insert({ submission_id: sid, angle, storage_path: path });
-        if (photoErr) throw new Error(photoErr.message);
-      }
-      const startRes = fetch("/.netlify/functions/neural4d?action=start", {
+      const images = {};
+      for (const a of ANGLES) if (photos[a]) images[a] = toDataUrl(photos[a]);
+      const res = fetch("/.netlify/functions/model3d?action=start", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-        body: JSON.stringify({ submissionId: sid })
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ images })
       });
-      if (!startRes.ok) {
-        const errText = startRes.text();
-        throw new Error(errText || "Failed to start 3D generation");
+      const j = res.json().catch(() => ({}));
+      if (!res.ok || !j.taskId) throw new Error(j.error || "Could not start 3D generation (" + res.status + ")");
+      const started = Date.now();
+      while (!cancelRef.current) {
+        new Promise((r) => setTimeout(r, 5e3));
+        if (cancelRef.current) return;
+        if (Date.now() - started > 15 * 60 * 1e3) throw new Error("Timed out waiting for the 3D model");
+        const sr = fetch("/.netlify/functions/model3d?action=status&id=" + encodeURIComponent(j.taskId));
+        const sj = sr.json().catch(() => ({}));
+        if (sj.status === "failed") throw new Error(sj.error || "Generation failed");
+        if (sj.status === "succeeded") {
+          let blob;
+          try {
+            const m = fetch(sj.glbUrl);
+            if (!m.ok) throw new Error("x");
+            blob = m.blob();
+          } catch {
+            const m = fetch("/.netlify/functions/model3d?action=model&url=" + encodeURIComponent(sj.glbUrl));
+            if (!m.ok) throw new Error("Could not download the 3D model");
+            blob = m.blob();
+          }
+          setGlbBlob(blob);
+          setModelUrl(URL.createObjectURL(blob));
+          setGenerating(false);
+          setStep("review");
+          return;
+        }
       }
-      setTaskId(sid);
-      pollStatus(sid, session.access_token);
     } catch (e) {
       setGenError(e.message);
       setGenerating(false);
     }
   };
-  const pollStatus = async (sid, token) => {
-    const poll = async () => {
-      try {
-        const res = fetch(`/.netlify/functions/neural4d?action=status&id=${sid}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const data = res.json();
-        if (data.status === "Completed") {
-          const { data: sub } = supabase.from("submissions").select("model_storage_path").eq("id", sid).single();
-          if (sub?.model_storage_path) {
-            const url2 = signed("product-models", sub.model_storage_path);
-            setModelUrl(url2);
-          }
-          setGenerating(false);
-          setStep("review");
-          return;
-        }
-        if (data.status === "Failed") {
-          setGenError(data.error || "Generation failed");
-          setGenerating(false);
-          return;
-        }
-        setTimeout(() => pollStatus(sid, token), 5e3);
-      } catch (e) {
-        setGenError(e.message);
-        setGenerating(false);
-      }
-    };
-    poll();
-  };
-  const approveModel = () => {
-    setStep("details");
-  };
-  const rejectModel = async () => {
-    if (taskId) {
-      supabase.from("submissions").delete().eq("id", taskId);
-    }
-    setTaskId(null);
+  const approveModel = () => setStep("details");
+  const rejectModel = () => {
     setModelUrl(null);
+    setGlbBlob(null);
+    setTaskId(null);
     setStep("capture");
     setPhotos({});
     setCurrentAngle(0);
   };
   const saveAndPost = async () => {
-    if (!taskId) return;
     setSaving(true);
     setSaveError(null);
     try {
       const num = (v) => v === "" || v == null || isNaN(Number(v)) ? null : Number(v);
-      const { error } = supabase.from("submissions").update({
+      const { data: row, error } = supabase.from("submissions").insert({
         product_name: form.name.trim() || "Untitled",
         description: form.description.trim() || null,
         materials: form.materials.trim() || null,
@@ -301,10 +286,24 @@ function CaptureFlow({ me, onComplete, onCancel }) {
         width_cm: num(form.width),
         depth_cm: num(form.height),
         is_draft: false,
-        // Now it's published
         status: "Completed"
-      }).eq("id", taskId);
+      }).select("id").single();
       if (error) throw new Error(error.message);
+      const sid = row.id;
+      for (const [angle, blob] of Object.entries(photos)) {
+        const path = `${me.id}/${sid}/${angle}.jpg`;
+        const { error: upErr } = supabase.storage.from("submission-photos").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+        if (upErr) throw new Error(upErr.message);
+        const { error: pErr } = supabase.from("submission_photos").insert({ submission_id: sid, angle, storage_path: path });
+        if (pErr) throw new Error(pErr.message);
+      }
+      if (glbBlob) {
+        const mpath = `${me.id}/${sid}/model.glb`;
+        const { error: mErr } = supabase.storage.from("product-models").upload(mpath, glbBlob, { contentType: "model/gltf-binary", upsert: true });
+        if (mErr) throw new Error(mErr.message);
+        const { error: uErr } = supabase.from("submissions").update({ model_storage_path: mpath }).eq("id", sid);
+        if (uErr) throw new Error(uErr.message);
+      }
       onComplete();
     } catch (e) {
       setSaveError(e.message);
