@@ -1,6 +1,3 @@
-// <define:import.meta.env>
-var define_import_meta_env_default = { VITE_SUPABASE_URL: "https://anhizelhiwsmfmqvahoi.supabase.co", VITE_SUPABASE_PUBLISHABLE_KEY: "Ysb_publishable_hVtTj3VM0nqQiNG6iQQP8Q_oL7zyRWn" };
-
 // src/main.jsx
 import { createRoot } from "https://esm.sh/react-dom@18.3.1/client";
 import { createElement } from "https://esm.sh/react@18.3.1";
@@ -10,8 +7,8 @@ import { useState, useEffect, useRef, useCallback } from "https://esm.sh/react@1
 
 // src/supabase.js
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-var url = define_import_meta_env_default.VITE_SUPABASE_URL || "";
-var key = define_import_meta_env_default.VITE_SUPABASE_PUBLISHABLE_KEY || "";
+var url = "https://anhizelhiwsmfmqvahoi.supabase.co";
+var key = "Ysb_publishable_hVtTj3VM0nqQiNG6iQQP8Q_oL7zyRWn";
 var isSupabaseConfigured = Boolean(url && key);
 var supabase = isSupabaseConfigured ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 
@@ -104,7 +101,7 @@ function Photos({ submissionId, localPhotos }) {
   const [urls, setUrls] = useState([]);
   useEffect(() => {
     if (localPhotos && Object.keys(localPhotos).length) {
-      setUrls(Object.values(localPhotos).map((b) => URL.createObjectURL(b)));
+      setUrls(Object.values(localPhotos).filter((b) => b instanceof Blob).map((b) => URL.createObjectURL(b)));
       return;
     }
     if (!submissionId) return;
@@ -168,21 +165,31 @@ function CaptureFlow({ me, onComplete, onCancel }) {
     if (node && stream instanceof MediaStream) node.srcObject = stream;
     else if (node) node.srcObject = null;
   }, [stream]);
+  const streamRef = useRef(null);
   useEffect(() => {
     if (step !== "capture") return;
-    let activeStream = null;
+    let cancelled = false;
     (async () => {
       try {
-        activeStream = navigator.mediaDevices.getUserMedia({
+        const ms = navigator.mediaDevices.getUserMedia({
           video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }
         });
-        setStream(activeStream);
+        if (cancelled) {
+          ms.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        streamRef.current = ms;
+        setStream(ms);
       } catch (e) {
-        setCameraError("Could not access camera: " + e.message);
+        if (!cancelled) setCameraError("Could not access camera: " + e.message);
       }
     })();
     return () => {
-      if (activeStream instanceof MediaStream) activeStream.getTracks().forEach((t) => t.stop());
+      cancelled = true;
+      if (streamRef.current) {
+        if (typeof streamRef.current.getTracks === "function") streamRef.current.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+      }
       setStream(null);
     };
   }, [step]);
@@ -595,11 +602,14 @@ function Portal() {
   if (!isSupabaseConfigured) {
     return /* @__PURE__ */ jsx("div", { className: "p-wrap", children: /* @__PURE__ */ jsx("div", { className: "p-card p-err", children: "Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY." }) });
   }
-  if (session === void 0) return /* @__PURE__ */ jsx("div", { className: "p-wrap", children: "Loading\u2026" });
-  if (!session) return /* @__PURE__ */ jsx("div", { className: "portal", children: /* @__PURE__ */ jsx(Auth, {}) });
-  if (!profile) return /* @__PURE__ */ jsx("div", { className: "p-wrap", children: "Loading\u2026" });
-  const me = session.user;
-  const role = profile.role || "designer";
+  const DEMO = true;
+  if (!DEMO) {
+    if (session === void 0) return /* @__PURE__ */ jsx("div", { className: "p-wrap", children: "Loading\u2026" });
+    if (!session) return /* @__PURE__ */ jsx("div", { className: "portal", children: /* @__PURE__ */ jsx(Auth, {}) });
+    if (!profile) return /* @__PURE__ */ jsx("div", { className: "p-wrap", children: "Loading\u2026" });
+  }
+  const me = DEMO ? { id: "demo-user", email: "demo@aiartisan.local" } : session.user;
+  const role = DEMO ? "designer" : profile.role || "designer";
   const goto = (p, id = null) => {
     setPage(p);
     setOpenId(id);

@@ -86,7 +86,7 @@ function Photos({ submissionId, localPhotos }) {
   useEffect(() => {
     if (localPhotos && Object.keys(localPhotos).length) {
       // Show local blobs
-      setUrls(Object.values(localPhotos).map(b => URL.createObjectURL(b)));
+      setUrls(Object.values(localPhotos).filter(b => b instanceof Blob).map(b => URL.createObjectURL(b)));
       return;
     }
     if (!submissionId) return;
@@ -153,21 +153,28 @@ function CaptureFlow({ me, onComplete, onCancel }) {
     else if (node) node.srcObject = null;
   }, [stream]);
 
+  const streamRef = useRef(null);
   useEffect(() => {
     if (step !== 'capture') return;
-    let activeStream = null;
+    let cancelled = false;
     (async () => {
       try {
-        activeStream = await navigator.mediaDevices.getUserMedia({
+        const ms = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
         });
-        setStream(activeStream);
+        if (cancelled) { ms.getTracks().forEach(t => t.stop()); return; }
+        streamRef.current = ms;
+        setStream(ms);
       } catch (e) {
-        setCameraError('Could not access camera: ' + e.message);
+        if (!cancelled) setCameraError('Could not access camera: ' + e.message);
       }
     })();
     return () => {
-      if (activeStream instanceof MediaStream) activeStream.getTracks().forEach(t => t.stop());
+      cancelled = true;
+      if (streamRef.current) {
+        if (typeof streamRef.current.getTracks === 'function') streamRef.current.getTracks().forEach(t => t.stop());
+        streamRef.current = null;
+      }
       setStream(null);
     };
   }, [step]);
@@ -698,12 +705,16 @@ export default function Portal() {
     );
   }
 
-  if (session === undefined) return <div className="p-wrap">Loading…</div>;
-  if (!session) return <div className="portal"><Auth /></div>;
-  if (!profile) return <div className="p-wrap">Loading…</div>;
+  // DEMO MODE: login is skipped. Set DEMO = false to restore the login screen.
+  const DEMO = true;
+  if (!DEMO) {
+    if (session === undefined) return <div className="p-wrap">Loading…</div>;
+    if (!session) return <div className="portal"><Auth /></div>;
+    if (!profile) return <div className="p-wrap">Loading…</div>;
+  }
 
-  const me = session.user;
-  const role = profile.role || 'designer';
+  const me = DEMO ? { id: 'demo-user', email: 'demo@aiartisan.local' } : session.user;
+  const role = DEMO ? 'designer' : (profile.role || 'designer');
   
   const goto = (p, id = null) => {
     setPage(p);

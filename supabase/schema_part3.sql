@@ -15,3 +15,6 @@ alter table public.submissions add constraint submissions_status_check
 drop policy if exists "investors read completed submissions" on public.submissions;
 create policy "investors read completed submissions" on public.submissions
   for select to authenticated using (status = 'Completed' and is_draft = false and public.is_investor());
+
+-- Neural4D child model UUIDs (batch id is stored in neural4d_task_id)
+alter table public.submissions add column if not exists neural4d_child_uuids jsonb;

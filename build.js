@@ -31,10 +31,8 @@ const options = {
   external: ['https://esm.sh/*'],
   define: {
     'process.env.NODE_ENV': '"production"',
-    'import.meta.env': JSON.stringify({
-      VITE_SUPABASE_URL: SB_URL,
-      VITE_SUPABASE_PUBLISHABLE_KEY: SB_KEY
-    })
+    'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(SB_URL),
+    'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(SB_KEY)
   },
   sourcemap: true,
   plugins: watch
@@ -67,7 +65,11 @@ if (!watch) {
   await ctx.rebuild();
 
   console.log('Initial build complete → dist/main.js');
-  execSync('vre run index.html', { stdio: 'inherit' });
+  try {
+    execSync('vre run index.html', { stdio: 'inherit' });
+  } catch {
+    console.log('Skipping auto-open: "vre" command not found. Open index.html manually or keep watching.');
+  }
 
   console.log('Watching src/ for changes → dist/main.js (Ctrl+C to stop)');
 
