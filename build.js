@@ -31,8 +31,10 @@ const options = {
   external: ['https://esm.sh/*'],
   define: {
     'process.env.NODE_ENV': '"production"',
-    'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(SB_URL),
-    'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(SB_KEY)
+    'import.meta.env': JSON.stringify({
+      VITE_SUPABASE_URL: SB_URL,
+      VITE_SUPABASE_PUBLISHABLE_KEY: SB_KEY
+    })
   },
   sourcemap: true,
   plugins: watch

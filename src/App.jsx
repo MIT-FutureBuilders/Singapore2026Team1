@@ -50,8 +50,12 @@ function CaptureScreen({ t, photos, setPhotos, currentAngle, setCurrentAngle, on
   const [cameraError, setCameraError] = useState(null);
   const [preview, setPreview] = useState(null);
   const videoRef = useCallback(node => {
-    if (node && stream instanceof MediaStream) {
-      node.srcObject = stream;
+    if (node) {
+      if (stream instanceof MediaStream) {
+        node.srcObject = stream;
+      } else {
+        node.srcObject = null;
+      }
     }
   }, [stream]);
 
@@ -83,7 +87,7 @@ function CaptureScreen({ t, photos, setPhotos, currentAngle, setCurrentAngle, on
     startCamera();
     
     return () => {
-      if (activeStream && typeof activeStream.getTracks === 'function') {
+      if (activeStream instanceof MediaStream) {
         activeStream.getTracks().forEach(track => track.stop());
       }
     };

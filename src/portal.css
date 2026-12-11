@@ -1,28 +1,51 @@
-.portal{min-height:100vh;background:#f6f4ee;color:#1d2a1f;font-family:system-ui,sans-serif}
-.p-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1a5f2a;color:#fff;position:sticky;top:0;z-index:5}
-.p-bar b{flex:1}
-.p-bar button,.p-tab{background:transparent;border:0;color:inherit;font:inherit;padding:8px 10px;border-radius:8px;cursor:pointer}
+.portal{min-height:100vh;background:#f6f4ee;color:#1d2a1f;font-family:system-ui,sans-serif;display:flex;flex-direction:column}
+
+/* Navigation */
+.p-nav{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1a5f2a;color:#fff;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.p-logo{font-size:1.1em;margin-right:auto}
+.p-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.p-tab{background:transparent;border:0;color:inherit;font:inherit;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.p-tab:hover{background:rgba(255,255,255,.12)}
 .p-tab.on{background:rgba(255,255,255,.22)}
+
+.p-main{flex:1}
 .p-wrap{max-width:720px;margin:0 auto;padding:16px}
 .p-card{background:#fff;border:1px solid #e1dccd;border-radius:12px;padding:14px;margin-bottom:12px}
 .p-card h3{margin:0 0 6px}
+.p-card.hero{text-align:center;padding:32px 16px;background:linear-gradient(135deg,#e6f3e8,#f6f4ee)}
+.p-card.hero h1{margin:0 0 8px;font-size:1.8em}
 .p-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .p-item{cursor:pointer;text-align:left}
 .p-item:hover{border-color:#1a5f2a}
 .p-in{width:100%;padding:11px;margin:6px 0;border:1px solid #c9c3b0;border-radius:8px;font:inherit;box-sizing:border-box}
 .p-btn{background:#1a5f2a;color:#fff;border:0;border-radius:8px;padding:11px 16px;font:inherit;cursor:pointer}
+.p-btn.primary{background:#0d7a3e}
 .p-btn.alt{background:#e8e3d3;color:#1d2a1f}
 .p-btn:disabled{opacity:.5}
-.p-err{color:#b3261e;margin:6px 0}
+.p-err{color:#b3261e;margin:6px 0;padding:8px;background:#fef2f1;border-radius:6px}
 .p-muted{color:#6b705f;font-size:.9em}
 .p-badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.8em;background:#e8e3d3}
-.p-badge.Completed{background:#cfe9d4}.p-badge.Failed{background:#f6d2cf}.p-badge.Processing{background:#fbe8b8}
+.p-badge.Completed{background:#cfe9d4}.p-badge.Failed{background:#f6d2cf}.p-badge.Processing{background:#fbe8b8}.p-badge.Submitted{background:#d6e8f6}
 .p-roles{display:flex;gap:8px;margin:8px 0}
 .p-roles button{flex:1;padding:12px;border:2px solid #c9c3b0;border-radius:10px;background:#fff;font:inherit;cursor:pointer}
 .p-roles button.on{border-color:#1a5f2a;background:#e6f3e8}
-model-viewer{width:100%;height:340px;background:#ece8da;border-radius:10px}
-.p-photos{display:flex;gap:6px;overflow-x:auto;margin-top:8px}
-.p-photos img{height:80px;border-radius:6px}
+model-viewer{width:100%;height:340px;background:#1a1a1a;border-radius:10px}
+.p-photos{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding:4px 0}
+.p-photos img{height:80px;border-radius:6px;object-fit:cover}
 .p-msgs{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
 .p-msg{padding:7px 10px;border-radius:10px;background:#ece8da;max-width:80%;align-self:flex-start}
 .p-msg.me{background:#cfe9d4;align-self:flex-end}
+
+/* Capture Flow */
+.capture-container{position:relative;border-radius:12px;overflow:hidden;background:#000;margin:12px 0}
+.capture-video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.angle-label{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.7);color:#fff;padding:6px 12px;border-radius:6px;font-weight:600;text-transform:uppercase}
+.angle-indicators{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.angle-btn{padding:8px 14px;border:2px solid #c9c3b0;border-radius:8px;background:#fff;font:inherit;cursor:pointer;text-transform:capitalize}
+.angle-btn.active{border-color:#1a5f2a;background:#e6f3e8}
+.angle-btn.done{background:#cfe9d4;border-color:#0d7a3e}
+.capture-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+
+/* Loading spinner */
+.spinner{width:48px;height:48px;border:4px solid #e1dccd;border-top-color:#1a5f2a;border-radius:50%;margin:24px auto;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
