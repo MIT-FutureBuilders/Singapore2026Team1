@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'https://esm.sh/react@18.3.1';
 import * as THREE from 'https://esm.sh/three@0.160.0';
 import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
@@ -85,7 +85,7 @@ export default function DemoViewer({ modelUrl = DEMO_MODEL_URL, lang = 'en' }) {
 
   return (
     <div ref={wrapRef} className="demo-viewer" style={{ position: 'relative', background: '#f4f1ea', borderRadius: 12, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', top: 8, left: 8, zIndex: 1, background: '#1a5f2a', color: '#fff', padding: '4px 10px', borderRadius: 999, fontSize: 12 }}>
+      <div style={{ position: 'absolute', top: 8, left: 8, zIndex: 1, background: '#38271F', color: '#F7F4EE', padding: '4px 10px', borderRadius: 999, fontSize: 12 }}>
         {fr ? 'Aperçu 3D de démonstration' : 'Demo 3D Preview'}
       </div>
       <button type="button" onClick={toggleFull}

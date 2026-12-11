@@ -1,23 +1,79 @@
+@import "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap";
+
 /* src/portal.css */
+:root {
+  --ivory:#F7F4EE;
+  --walnut:#38271F;
+  --oak:#B8875B;
+  --sage:#78816A;
+}
 .portal {
   min-height: 100vh;
-  background: #f6f4ee;
-  color: #1d2a1f;
-  font-family: system-ui, sans-serif;
+  background: var(--ivory);
+  color: var(--walnut);
+  font-family:
+    Inter,
+    system-ui,
+    sans-serif;
   display: flex;
   flex-direction: column;
+}
+.portal h1,
+.portal h2,
+.portal h3,
+.p-logo {
+  font-family:
+    "Cormorant Garamond",
+    Georgia,
+    serif;
+  font-weight: 600;
+}
+.portal button {
+  transition:
+    background .25s ease,
+    transform .2s ease,
+    color .25s ease;
+}
+.portal button:active {
+  transform: scale(.97);
+}
+.p-card,
+.p-item {
+  transition:
+    transform .3s ease,
+    box-shadow .3s ease,
+    border-color .3s ease;
+}
+.p-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(56, 39, 31, .12);
+}
+.portal main,
+.p-main > * {
+  animation: pFade .5s ease both;
+}
+@keyframes pFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 .p-nav {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
-  background: #1a5f2a;
-  color: #fff;
+  padding: 12px 18px;
+  background: var(--walnut);
+  color: var(--ivory);
   position: sticky;
   top: 0;
   z-index: 5;
   flex-wrap: wrap;
+  box-shadow: 0 1px 0 rgba(184, 135, 91, .35);
 }
 .p-logo {
   font-size: 1.1em;
@@ -42,7 +98,18 @@
   background: rgba(255, 255, 255, .12);
 }
 .p-tab.on {
-  background: rgba(255, 255, 255, .22);
+  background: var(--oak);
+  color: var(--walnut);
+}
+@media (max-width: 640px) {
+  .p-nav {
+    padding: 10px 12px;
+  }
+  .p-tabs {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
 }
 .p-main {
   flex: 1;
@@ -54,7 +121,7 @@
 }
 .p-card {
   background: #fff;
-  border: 1px solid #e1dccd;
+  border: 1px solid #e6dfcf;
   border-radius: 12px;
   padding: 14px;
   margin-bottom: 12px;
@@ -68,8 +135,8 @@
   background:
     linear-gradient(
       135deg,
-      #e6f3e8,
-      #f6f4ee);
+      #ece9df,
+      var(--ivory));
 }
 .p-card.hero h1 {
   margin: 0 0 8px;
@@ -85,20 +152,22 @@
   text-align: left;
 }
 .p-item:hover {
-  border-color: #1a5f2a;
+  border-color: var(--oak);
 }
 .p-in {
   width: 100%;
   padding: 11px;
   margin: 6px 0;
-  border: 1px solid #c9c3b0;
+  border: 1px solid #d6cdb8;
+  background: #fff;
+  color: var(--walnut);
   border-radius: 8px;
   font: inherit;
   box-sizing: border-box;
 }
 .p-btn {
-  background: #1a5f2a;
-  color: #fff;
+  background: var(--walnut);
+  color: var(--ivory);
   border: 0;
   border-radius: 8px;
   padding: 11px 16px;
@@ -106,7 +175,8 @@
   cursor: pointer;
 }
 .p-btn.primary {
-  background: #0d7a3e;
+  background: var(--oak);
+  color: var(--walnut);
 }
 .p-btn.alt {
   background: #e8e3d3;
@@ -160,8 +230,9 @@
   cursor: pointer;
 }
 .p-roles button.on {
-  border-color: #1a5f2a;
-  background: #e6f3e8;
+  border-color: var(--oak);
+  background: #f1e6d8;
+  color: var(--walnut);
 }
 model-viewer {
   width: 100%;
@@ -240,8 +311,9 @@ model-viewer {
   text-transform: capitalize;
 }
 .angle-btn.active {
-  border-color: #1a5f2a;
-  background: #e6f3e8;
+  border-color: var(--oak);
+  background: #f1e6d8;
+  color: var(--walnut);
 }
 .angle-btn.done {
   background: #cfe9d4;
@@ -258,7 +330,7 @@ model-viewer {
   width: 48px;
   height: 48px;
   border: 4px solid #e1dccd;
-  border-top-color: #1a5f2a;
+  border-top-color: var(--oak);
   border-radius: 50%;
   margin: 24px auto;
   animation: spin 1s linear infinite;

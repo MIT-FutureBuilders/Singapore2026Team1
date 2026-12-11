@@ -13,7 +13,7 @@ var isSupabaseConfigured = Boolean(url && key);
 var supabase = isSupabaseConfigured ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 
 // src/DemoViewer.jsx
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "https://esm.sh/react@18.3.1";
 import * as THREE from "https://esm.sh/three@0.160.0";
 import { GLTFLoader } from "https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js";
@@ -95,7 +95,7 @@ function DemoViewer({ modelUrl = DEMO_MODEL_URL, lang = "en" }) {
     else wrapRef.current?.requestFullscreen?.();
   };
   return /* @__PURE__ */ jsxs("div", { ref: wrapRef, className: "demo-viewer", style: { position: "relative", background: "#f4f1ea", borderRadius: 12, overflow: "hidden" }, children: [
-    /* @__PURE__ */ jsx("div", { style: { position: "absolute", top: 8, left: 8, zIndex: 1, background: "#1a5f2a", color: "#fff", padding: "4px 10px", borderRadius: 999, fontSize: 12 }, children: fr ? "Aper\xE7u 3D de d\xE9monstration" : "Demo 3D Preview" }),
+    /* @__PURE__ */ jsx("div", { style: { position: "absolute", top: 8, left: 8, zIndex: 1, background: "#38271F", color: "#F7F4EE", padding: "4px 10px", borderRadius: 999, fontSize: 12 }, children: fr ? "Aper\xE7u 3D de d\xE9monstration" : "Demo 3D Preview" }),
     /* @__PURE__ */ jsx(
       "button",
       {

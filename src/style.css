@@ -1,20 +1,20 @@
 /* AI Artisan - Mobile-First PWA Styles */
 :root {
-  /* Rwanda-inspired green palette */
-  --primary: #1a5f2a;
-  --primary-light: #2d8a3e;
-  --primary-dark: #0d4219;
+  /* Brand palette: walnut, oak, sage, ivory */
+  --primary: #38271F;
+  --primary-light: #B8875B;
+  --primary-dark: #26190F;
   --accent: #f0b429;
   --accent-light: #ffc94d;
   
   /* Neutrals */
-  --bg: #0d1a0f;
-  --bg-light: #142116;
-  --surface: #1a2b1d;
-  --surface-hover: #223525;
-  --border: #2a3d2d;
-  --text: #e8f0e9;
-  --text-muted: #8fa892;
+  --bg: #1F1410;
+  --bg-light: #2A1C16;
+  --surface: #33241D;
+  --surface-hover: #3F2D25;
+  --border: #4A362D;
+  --text: #F7F4EE;
+  --text-muted: #B9AC9A;
   
   /* Status */
   --success: #2ecc71;
