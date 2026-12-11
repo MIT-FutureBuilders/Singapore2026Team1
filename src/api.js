@@ -1,102 +1,54 @@
-// API client - connects to mock backend (ready to swap for real FastAPI)
-// In production, change API_BASE to your FastAPI server URL
+import { supabase } from './supabase.js';
 
-const API_BASE = '/api';
-
-// Upload a single image
-export async function uploadImage(blob, submissionId, angleKey) {
-  const formData = new FormData();
-  formData.append('file', blob, `${angleKey}.jpg`);
-  formData.append('submission_id', submissionId);
-  formData.append('angle', angleKey);
-  
-  const response = await fetch(`${API_BASE}/upload-image`, {
-    method: 'POST',
-    body: formData
-  });
-  
-  if (!response.ok) {
-    throw new Error(`Upload failed: ${response.status}`);
-  }
-  
-  return response.json();
-}
-
-// Upload voice recording
-export async function uploadVoice(blob, submissionId) {
-  const formData = new FormData();
-  formData.append('file', blob, 'voice.webm');
-  formData.append('submission_id', submissionId);
-  
-  const response = await fetch(`${API_BASE}/upload-voice`, {
-    method: 'POST',
-    body: formData
-  });
-  
-  if (!response.ok) {
-    throw new Error(`Voice upload failed: ${response.status}`);
-  }
-  
-  return response.json();
-}
-
-// Submit product details
-export async function submitProduct(submission) {
-  const response = await fetch(`${API_BASE}/submit`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(submission)
-  });
-  
-  if (!response.ok) {
-    throw new Error(`Submission failed: ${response.status}`);
-  }
-  
-  return response.json();
-}
-
-// Check if server is reachable (for queue retry)
 export async function checkConnection() {
-  try {
-    const response = await fetch(`${API_BASE}/health`, { 
-      method: 'GET',
-      cache: 'no-store'
-    });
-    return response.ok;
-  } catch {
-    return false;
-  }
+  try { return navigator.onLine !== false && !!supabase; } catch { return false; }
 }
 
-// Full upload flow with progress callback
+const num = (v) => (v === '' || v == null || isNaN(Number(v)) ? null : Number(v));
+
+// Saves the design to Supabase: row in submissions, photos + voice in storage.
 export async function uploadSubmission(submission, onProgress) {
-  const { id, photos, voice, dimensions } = submission;
-  const totalSteps = Object.keys(photos).length + (voice ? 1 : 0) + 1;
-  let completed = 0;
-  
-  // Upload each photo
+  const { photos = {}, voice, dimensions } = submission;
+  const { data: u, error: ue } = await supabase.auth.getUser();
+  if (ue || !u?.user) throw new Error('Please sign in again.');
+  const uid = u.user.id;
+  const d = dimensions || {};
+  const total = Object.keys(photos).length + (voice ? 1 : 0) + 1;
+  let done = 0;
+  const tick = () => onProgress?.(Math.round((++done / total) * 100));
+
+  const { data: row, error } = await supabase.from('submissions').insert({
+    length_cm: num(d.length ?? d.length_cm ?? d.l),
+    width_cm: num(d.width ?? d.width_cm ?? d.w),
+    depth_cm: num(d.depth ?? d.height ?? d.depth_cm ?? d.h),
+    has_voice: !!voice
+  }).select('id').single();
+  if (error) throw new Error(error.message);
+  const sid = row.id;
+  tick();
+
   for (const [angle, blob] of Object.entries(photos)) {
-    await uploadImage(blob, id, angle);
-    completed++;
-    onProgress?.(Math.round((completed / totalSteps) * 100));
+    const path = `${uid}/${sid}/${angle}.jpg`;
+    const up = await supabase.storage.from('submission-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+    if (up.error) throw new Error(up.error.message);
+    const ins = await supabase.from('submission_photos').insert({ submission_id: sid, angle, storage_path: path });
+    if (ins.error) throw new Error(ins.error.message);
+    tick();
   }
-  
-  // Upload voice if present
   if (voice) {
-    await uploadVoice(voice, id);
-    completed++;
-    onProgress?.(Math.round((completed / totalSteps) * 100));
+    const up = await supabase.storage.from('submission-photos').upload(`${uid}/${sid}/voice.webm`, voice, { contentType: 'audio/webm', upsert: true });
+    if (up.error) throw new Error(up.error.message);
+    tick();
   }
-  
-  // Submit product details
-  const result = await submitProduct({
-    id,
-    dimensions: dimensions || null,
-    photoAngles: Object.keys(photos),
-    hasVoice: !!voice,
-    submittedAt: new Date().toISOString()
-  });
-  
   onProgress?.(100);
-  return result;
+  // Start 3D generation server-side (fire and forget; status shows in the portal)
+  try {
+    const { data: ss } = await supabase.auth.getSession();
+    fetch('/.netlify/functions/neural4d?action=start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ss.session.access_token },
+      body: JSON.stringify({ submissionId: sid })
+    }).catch(() => {});
+  } catch {}
+  return { id: sid };
 }

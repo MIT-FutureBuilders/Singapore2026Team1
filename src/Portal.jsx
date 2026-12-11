@@ -29,12 +29,20 @@ function Auth() {
 
   const go = async (e) => {
     e.preventDefault(); setErr(''); setInfo(''); setBusy(true);
-    const r = mode === 'in'
-      ? await supabase.auth.signInWithPassword({ email, password: pw })
-      : await supabase.auth.signUp({ email, password: pw, options: { data: { role, display_name: name } } });
+    const em = email.trim().toLowerCase();
+    let r;
+    try {
+      r = mode === 'in'
+        ? await supabase.auth.signInWithPassword({ email: em, password: pw })
+        : await supabase.auth.signUp({ email: em, password: pw, options: { data: { role, display_name: name } } });
+      if (mode === 'up' && !r.error && !r.data.session) {
+        const s = await supabase.auth.signInWithPassword({ email: em, password: pw });
+        if (s.error) r = { error: { message: /confirm/i.test(s.error.message) ? 'Email confirmation is still ON in Supabase (Auth > Providers > Email). Turn it off, then sign in.' : s.error.message } };
+        else r = s;
+      }
+    } catch (x) { r = { error: { message: 'Network error: ' + x.message } }; }
     setBusy(false);
-    if (r.error) setErr(r.error.message);
-    else if (mode === 'up' && !r.data.session) setInfo('Check your email to confirm your account, then sign in.');
+    if (r.error) setErr(/invalid login/i.test(r.error.message) ? 'Wrong email or password. If you have no account yet, choose Create account.' : /already registered/i.test(r.error.message) ? 'This email already has an account. Please sign in.' : r.error.message);
   };
 
   return (

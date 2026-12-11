@@ -7,8 +7,8 @@ import { useState as useState2, useEffect as useEffect2, useRef } from "https://
 
 // src/supabase.js
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-var url = "";
-var key = "";
+var url = "https://anhizelhiwsmfmqvahoi.supabase.co";
+var key = "Ysb_publishable_hVtTj3VM0nqQiNG6iQQP8Q_oL7zyRWn";
 var isSupabaseConfigured = Boolean(url && key);
 var supabase = isSupabaseConfigured ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 
@@ -262,79 +262,57 @@ function generateSubmissionId() {
 }
 
 // src/api.js
-var API_BASE = "/api";
-async function uploadImage(blob, submissionId, angleKey) {
-  const formData = new FormData();
-  formData.append("file", blob, `${angleKey}.jpg`);
-  formData.append("submission_id", submissionId);
-  formData.append("angle", angleKey);
-  const response = await fetch(`${API_BASE}/upload-image`, {
-    method: "POST",
-    body: formData
-  });
-  if (!response.ok) {
-    throw new Error(`Upload failed: ${response.status}`);
-  }
-  return response.json();
-}
-async function uploadVoice(blob, submissionId) {
-  const formData = new FormData();
-  formData.append("file", blob, "voice.webm");
-  formData.append("submission_id", submissionId);
-  const response = await fetch(`${API_BASE}/upload-voice`, {
-    method: "POST",
-    body: formData
-  });
-  if (!response.ok) {
-    throw new Error(`Voice upload failed: ${response.status}`);
-  }
-  return response.json();
-}
-async function submitProduct(submission) {
-  const response = await fetch(`${API_BASE}/submit`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(submission)
-  });
-  if (!response.ok) {
-    throw new Error(`Submission failed: ${response.status}`);
-  }
-  return response.json();
-}
 async function checkConnection() {
   try {
-    const response = await fetch(`${API_BASE}/health`, {
-      method: "GET",
-      cache: "no-store"
-    });
-    return response.ok;
+    return navigator.onLine !== false && !!supabase;
   } catch {
     return false;
   }
 }
+var num = (v) => v === "" || v == null || isNaN(Number(v)) ? null : Number(v);
 async function uploadSubmission(submission, onProgress) {
-  const { id, photos, voice, dimensions } = submission;
-  const totalSteps = Object.keys(photos).length + (voice ? 1 : 0) + 1;
-  let completed = 0;
+  const { photos = {}, voice, dimensions } = submission;
+  const { data: u, error: ue } = await supabase.auth.getUser();
+  if (ue || !u?.user) throw new Error("Please sign in again.");
+  const uid = u.user.id;
+  const d = dimensions || {};
+  const total = Object.keys(photos).length + (voice ? 1 : 0) + 1;
+  let done = 0;
+  const tick = () => onProgress?.(Math.round(++done / total * 100));
+  const { data: row, error } = await supabase.from("submissions").insert({
+    length_cm: num(d.length ?? d.length_cm ?? d.l),
+    width_cm: num(d.width ?? d.width_cm ?? d.w),
+    depth_cm: num(d.depth ?? d.height ?? d.depth_cm ?? d.h),
+    has_voice: !!voice
+  }).select("id").single();
+  if (error) throw new Error(error.message);
+  const sid = row.id;
+  tick();
   for (const [angle, blob] of Object.entries(photos)) {
-    await uploadImage(blob, id, angle);
-    completed++;
-    onProgress?.(Math.round(completed / totalSteps * 100));
+    const path = `${uid}/${sid}/${angle}.jpg`;
+    const up = await supabase.storage.from("submission-photos").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+    if (up.error) throw new Error(up.error.message);
+    const ins = await supabase.from("submission_photos").insert({ submission_id: sid, angle, storage_path: path });
+    if (ins.error) throw new Error(ins.error.message);
+    tick();
   }
   if (voice) {
-    await uploadVoice(voice, id);
-    completed++;
-    onProgress?.(Math.round(completed / totalSteps * 100));
+    const up = await supabase.storage.from("submission-photos").upload(`${uid}/${sid}/voice.webm`, voice, { contentType: "audio/webm", upsert: true });
+    if (up.error) throw new Error(up.error.message);
+    tick();
   }
-  const result = await submitProduct({
-    id,
-    dimensions: dimensions || null,
-    photoAngles: Object.keys(photos),
-    hasVoice: !!voice,
-    submittedAt: (/* @__PURE__ */ new Date()).toISOString()
-  });
   onProgress?.(100);
-  return result;
+  try {
+    const { data: ss } = await supabase.auth.getSession();
+    fetch("/.netlify/functions/neural4d?action=start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + ss.session.access_token },
+      body: JSON.stringify({ submissionId: sid })
+    }).catch(() => {
+    });
+  } catch {
+  }
+  return { id: sid };
 }
 
 // src/App.jsx
@@ -572,8 +550,8 @@ function DetailsScreen({ t, voice, setVoice, dimensions, setDimensions, onSubmit
     }
   };
   const updateDimension = (key2, value) => {
-    const num = value === "" ? "" : parseInt(value, 10) || 0;
-    setDimensions((prev) => ({ ...prev, [key2]: num }));
+    const num2 = value === "" ? "" : parseInt(value, 10) || 0;
+    setDimensions((prev) => ({ ...prev, [key2]: num2 }));
   };
   return /* @__PURE__ */ jsxs("div", { className: "screen details-screen", children: [
     /* @__PURE__ */ jsxs("div", { className: "capture-header", children: [
@@ -878,10 +856,20 @@ function Auth() {
     setErr("");
     setInfo("");
     setBusy(true);
-    const r = mode === "in" ? supabase.auth.signInWithPassword({ email, password: pw }) : supabase.auth.signUp({ email, password: pw, options: { data: { role, display_name: name } } });
+    const em = email.trim().toLowerCase();
+    let r;
+    try {
+      r = mode === "in" ? supabase.auth.signInWithPassword({ email: em, password: pw }) : supabase.auth.signUp({ email: em, password: pw, options: { data: { role, display_name: name } } });
+      if (mode === "up" && !r.error && !r.data.session) {
+        const s = supabase.auth.signInWithPassword({ email: em, password: pw });
+        if (s.error) r = { error: { message: /confirm/i.test(s.error.message) ? "Email confirmation is still ON in Supabase (Auth > Providers > Email). Turn it off, then sign in." : s.error.message } };
+        else r = s;
+      }
+    } catch (x) {
+      r = { error: { message: "Network error: " + x.message } };
+    }
     setBusy(false);
-    if (r.error) setErr(r.error.message);
-    else if (mode === "up" && !r.data.session) setInfo("Check your email to confirm your account, then sign in.");
+    if (r.error) setErr(/invalid login/i.test(r.error.message) ? "Wrong email or password. If you have no account yet, choose Create account." : /already registered/i.test(r.error.message) ? "This email already has an account. Please sign in." : r.error.message);
   };
   return /* @__PURE__ */ jsxs2("div", { className: "p-wrap", children: [
     /* @__PURE__ */ jsx2("h1", { children: "AI Artisan" }),
