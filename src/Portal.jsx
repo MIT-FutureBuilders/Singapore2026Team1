@@ -192,8 +192,8 @@ function Detail({ id, me, role, onBack }) {
 function List({ role, onOpen }) {
   const [rows, setRows] = useState(null);
   useEffect(() => {
-    supabase.from('submissions').select('id,product_name,status,created_at,length_cm,width_cm,depth_cm').order('created_at', { ascending: false })
-      .then(({ data }) => setRows(data || []));
+    supabase.from('submissions').select('*').order('created_at', { ascending: false })
+      .then(({ data, error }) => { if (error) alert('Could not load designs: ' + error.message); setRows(data || []); });
   }, [role]);
   if (!rows) return <div className="p-wrap">Loading…</div>;
   return (

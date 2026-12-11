@@ -547,6 +547,7 @@ export default function App() {
       console.error('Submit error:', err);
       
       // Queue for retry
+      alert('Saving to the database failed: ' + (err?.message || err) + '\nYour design is kept and will retry.');
       await addToQueue(submission);
       
       // Show offline state briefly then success (queued)

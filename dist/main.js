@@ -766,6 +766,7 @@ function App() {
       setScreen("success");
     } catch (err) {
       console.error("Submit error:", err);
+      alert("Saving to the database failed: " + (err?.message || err) + "\nYour design is kept and will retry.");
       addToQueue(submission);
       setOffline(true);
       setTimeout(() => {
@@ -1042,7 +1043,10 @@ function Detail({ id, me, role, onBack }) {
 function List({ role, onOpen }) {
   const [rows, setRows] = useState2(null);
   useEffect2(() => {
-    supabase.from("submissions").select("id,product_name,status,created_at,length_cm,width_cm,depth_cm").order("created_at", { ascending: false }).then(({ data }) => setRows(data || []));
+    supabase.from("submissions").select("*").order("created_at", { ascending: false }).then(({ data, error }) => {
+      if (error) alert("Could not load designs: " + error.message);
+      setRows(data || []);
+    });
   }, [role]);
   if (!rows) return /* @__PURE__ */ jsx2("div", { className: "p-wrap", children: "Loading\u2026" });
   return /* @__PURE__ */ jsxs2("div", { className: "p-wrap", children: [
