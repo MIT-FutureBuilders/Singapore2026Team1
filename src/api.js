@@ -44,11 +44,18 @@ export async function uploadSubmission(submission, onProgress) {
   // Start 3D generation server-side (fire and forget; status shows in the portal)
   try {
     const { data: ss } = await supabase.auth.getSession();
-    fetch('/.netlify/functions/neural4d?action=start', {
+    const r = await fetch('/.netlify/functions/neural4d?action=start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ss.session.access_token },
       body: JSON.stringify({ submissionId: sid })
-    }).catch(() => {});
-  } catch {}
+    });
+    if (!r.ok) {
+      const t = await r.text();
+      throw new Error('3D generation did not start (' + r.status + '): ' + t.slice(0, 200));
+    }
+  } catch (e) {
+    if (String(e.message).startsWith('3D generation')) throw e;
+    throw new Error('3D generation did not start: ' + e.message);
+  }
   return { id: sid };
 }
