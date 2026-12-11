@@ -48,7 +48,7 @@ function Auth({ onAuth }) {
 
   return (
     <div className="p-wrap">
-      <h1>AI Artisan</h1>
+      <h1 className="p-brand"><img src="./public/trion-logo.png" alt="TRION" /></h1>
       <form className="p-card" onSubmit={go}>
         <h3>{mode === 'in' ? 'Sign in' : 'Create account'}</h3>
         {mode === 'up' && (<>
@@ -524,7 +524,7 @@ function Home({ role, me, onNewDesign, onViewDesign }) {
   return (
     <div className="p-wrap">
       <div className="p-card hero">
-        <h1>Welcome to AI Artisan</h1>
+        <h1>Welcome to Artisan AI</h1>
         {role === 'designer' ? (
           <>
             <p>Turn your handmade products into 3D models and connect with investors.</p>
@@ -655,7 +655,7 @@ export default function Portal() {
   return (
     <div className="portal">
       <nav className="p-nav">
-        <b className="p-logo">AI Artisan</b>
+        <img className="p-logo" src="./public/trion-logo.png" alt="TRION" />
         <div className="p-tabs">
           <button className={'p-tab' + (page === 'home' ? ' on' : '')} onClick={() => goto('home')}>Home</button>
           <button className={'p-tab' + (page === 'designs' ? ' on' : '')} onClick={() => goto('designs')}>

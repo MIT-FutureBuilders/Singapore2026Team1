@@ -245,7 +245,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`\n🌿 AI Artisan Mock Server`);
+  console.log(`\n🌿 Artisan AI Mock Server`);
   console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━`);
   console.log(`Server:  http://localhost:${PORT}`);
   console.log(`API:     http://localhost:${PORT}/api/health`);

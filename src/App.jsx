@@ -24,7 +24,7 @@ function WelcomeScreen({ t, onStart, lang, setLang }) {
     <div className="screen welcome-screen">
       <div className="welcome-content">
         <div className="logo-wrap">
-          <img src="./icons/icon.svg" alt="" className="logo-icon" />
+          <img src="./public/trion-logo.png" alt="TRION" className="logo-icon" />
         </div>
         <h1 className="welcome-title">{t('welcome')}</h1>
         <p className="welcome-sub">{t('welcomeSub')}</p>

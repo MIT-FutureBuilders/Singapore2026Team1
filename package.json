@@ -1,7 +1,7 @@
 {
   "name": "ai-artisan",
   "version": "1.0.0",
-  "description": "AI Artisan Design Platform - Mobile PWA for artisans",
+  "description": "Artisan AI Design Platform - Mobile PWA for artisans",
   "private": true,
   "type": "module",
   "scripts": {

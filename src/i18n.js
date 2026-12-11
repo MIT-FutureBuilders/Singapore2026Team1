@@ -1,7 +1,7 @@
 // Internationalization - English (default) and French only
 export const translations = {
   en: {
-    appName: 'AI Artisan',
+    appName: 'Artisan AI',
     welcome: 'Show us what you make',
     welcomeSub: 'Capture photos of your furniture creations',
     start: 'START',
@@ -41,7 +41,7 @@ export const translations = {
     language: 'Language'
   },
   fr: {
-    appName: 'AI Artisan',
+    appName: 'Artisan AI',
     welcome: 'Montrez-nous ce que vous fabriquez',
     welcomeSub: 'Prenez des photos de vos créations de meubles',
     start: 'COMMENCER',

@@ -1,4 +1,4 @@
-// Service Worker for AI Artisan PWA
+// Service Worker for Artisan AI PWA
 const CACHE_NAME = 'artisan-v2';
 const ASSETS = [
   './',

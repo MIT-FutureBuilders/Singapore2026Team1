@@ -1,5 +1,5 @@
 {
-  "name": "AI Artisan",
+  "name": "Artisan AI",
   "short_name": "Artisan",
   "description": "Show us what you make - Capture and share your furniture designs",
   "start_url": "./index.html",
@@ -9,16 +9,16 @@
   "theme_color": "#38271F",
   "icons": [
     {
-      "src": "./icons/icon-192.png",
-      "sizes": "192x192",
+      "src": "./public/trion-icon.png",
+      "sizes": "any",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
-      "sizes": "512x512",
+      "src": "./public/trion-icon.png",
+      "sizes": "any",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

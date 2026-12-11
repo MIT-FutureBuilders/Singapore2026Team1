@@ -146,7 +146,7 @@ function Auth({ onAuth }) {
     if (r.error) setErr(/invalid login/i.test(r.error.message) ? "Wrong email or password." : /already registered/i.test(r.error.message) ? "This email already has an account." : r.error.message);
   };
   return /* @__PURE__ */ jsxs2("div", { className: "p-wrap", children: [
-    /* @__PURE__ */ jsx2("h1", { children: "AI Artisan" }),
+    /* @__PURE__ */ jsx2("h1", { className: "p-brand", children: /* @__PURE__ */ jsx2("img", { src: "./public/trion-logo.png", alt: "TRION" }) }),
     /* @__PURE__ */ jsxs2("form", { className: "p-card", onSubmit: go, children: [
       /* @__PURE__ */ jsx2("h3", { children: mode === "in" ? "Sign in" : "Create account" }),
       mode === "up" && /* @__PURE__ */ jsxs2(Fragment, { children: [
@@ -565,7 +565,7 @@ function Home({ role, me, onNewDesign, onViewDesign }) {
   }, []);
   return /* @__PURE__ */ jsxs2("div", { className: "p-wrap", children: [
     /* @__PURE__ */ jsxs2("div", { className: "p-card hero", children: [
-      /* @__PURE__ */ jsx2("h1", { children: "Welcome to AI Artisan" }),
+      /* @__PURE__ */ jsx2("h1", { children: "Welcome to Artisan AI" }),
       role === "designer" ? /* @__PURE__ */ jsxs2(Fragment, { children: [
         /* @__PURE__ */ jsx2("p", { children: "Turn your handmade products into 3D models and connect with investors." }),
         /* @__PURE__ */ jsx2("button", { className: "p-btn primary", onClick: onNewDesign, children: "+ Create new design" })
@@ -656,7 +656,7 @@ function Portal() {
   };
   return /* @__PURE__ */ jsxs2("div", { className: "portal", children: [
     /* @__PURE__ */ jsxs2("nav", { className: "p-nav", children: [
-      /* @__PURE__ */ jsx2("b", { className: "p-logo", children: "AI Artisan" }),
+      /* @__PURE__ */ jsx2("img", { className: "p-logo", src: "./public/trion-logo.png", alt: "TRION" }),
       /* @__PURE__ */ jsxs2("div", { className: "p-tabs", children: [
         /* @__PURE__ */ jsx2("button", { className: "p-tab" + (page === "home" ? " on" : ""), onClick: () => goto("home"), children: "Home" }),
         /* @__PURE__ */ jsx2("button", { className: "p-tab" + (page === "designs" ? " on" : ""), onClick: () => goto("designs"), children: role === "investor" ? "Browse" : "My designs" }),
