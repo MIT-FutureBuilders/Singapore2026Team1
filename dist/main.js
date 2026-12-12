@@ -289,7 +289,13 @@ function CaptureFlow({ me, onComplete, onCancel }) {
     setPhotos((p) => ({ ...p, [angle]: blob }));
     if (currentAngle < ANGLES.length - 1) setCurrentAngle(currentAngle + 1);
   };
-  const allPhotosTaken = ANGLES.every((a) => photos[a]);
+  const uploadPhoto = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setPhotos({ [ANGLES[0]]: file });
+  };
+  const allPhotosTaken = ANGLES.every((a) => photos[a]) || !!photos[ANGLES[0]];
   const toDataUrl = (blob) => new Promise((res, rej) => {
     const r = new FileReader();
     r.onload = () => res(r.result);
@@ -370,6 +376,10 @@ function CaptureFlow({ me, onComplete, onCancel }) {
           /* @__PURE__ */ jsxs2("button", { className: "p-btn", onClick: takePhoto, disabled: !stream, children: [
             "\u{1F4F7} Capture ",
             ANGLES[currentAngle]
+          ] }),
+          /* @__PURE__ */ jsxs2("label", { className: "p-btn", style: { cursor: "pointer" }, children: [
+            "\u2B06 Upload design photo",
+            /* @__PURE__ */ jsx2("input", { type: "file", accept: "image/*", hidden: true, onChange: uploadPhoto })
           ] }),
           allPhotosTaken && /* @__PURE__ */ jsx2("button", { className: "p-btn primary", onClick: generate3D, children: "Generate 3D Model \u2192" })
         ] }),
@@ -618,6 +628,7 @@ function AccountPage({ me, profile, onSignOut }) {
   ] }) });
 }
 function Portal() {
+  const [chosenRole, setChosenRole] = useState2(null);
   const [session, setSession] = useState2(void 0);
   const [profile, setProfile] = useState2(null);
   const [page, setPage] = useState2("home");
@@ -645,7 +656,16 @@ function Portal() {
     if (!profile) return /* @__PURE__ */ jsx2("div", { className: "p-wrap", children: "Loading\u2026" });
   }
   const me = DEMO ? { id: "demo-user", email: "demo@aiartisan.local" } : session.user;
-  const role = DEMO ? "designer" : profile.role || "designer";
+  if (DEMO && !chosenRole) {
+    return /* @__PURE__ */ jsxs2("div", { className: "p-wrap", style: { textAlign: "center", padding: "4rem 1rem" }, children: [
+      /* @__PURE__ */ jsx2("h1", { children: "What are you?" }),
+      /* @__PURE__ */ jsxs2("div", { style: { display: "flex", gap: "1rem", justifyContent: "center", marginTop: "2rem" }, children: [
+        /* @__PURE__ */ jsx2("button", { className: "p-btn", onClick: () => setChosenRole("designer"), children: "\u{1F6E0} Designer" }),
+        /* @__PURE__ */ jsx2("button", { className: "p-btn", onClick: () => setChosenRole("investor"), children: "\u{1F4BC} Investor" })
+      ] })
+    ] });
+  }
+  const role = DEMO ? chosenRole : profile.role || "designer";
   const goto = (p, id = null) => {
     setPage(p);
     setOpenId(id);
@@ -653,6 +673,7 @@ function Portal() {
   const signOut = () => {
     supabase.auth.signOut();
     setPage("home");
+    setChosenRole(null);
   };
   return /* @__PURE__ */ jsxs2("div", { className: "portal", children: [
     /* @__PURE__ */ jsxs2("nav", { className: "p-nav", children: [

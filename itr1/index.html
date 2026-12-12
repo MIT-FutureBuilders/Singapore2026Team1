@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image to 3D</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Image → 3D</h1>
+  </header>
+
+  <!-- Step 1: input -->
+  <section id="step-input" class="step">
+    <div class="panel">
+      <h2>1. Add images</h2>
+      <div class="row">
+        <label class="btn">
+          Upload images
+          <input type="file" id="fileInput" accept="image/*" multiple hidden />
+        </label>
+        <button id="btnCamStart" class="btn">Start camera</button>
+        <button id="btnCamCapture" class="btn" disabled>Capture</button>
+      </div>
+      <video id="video" autoplay playsinline></video>
+      <div id="thumbs" class="thumbs"></div>
+      <p id="count" class="muted">0 images</p>
+      <div class="row">
+        <button id="btnClear" class="btn btn-secondary">Clear</button>
+        <button id="btnToModel" class="btn btn-primary" disabled>Next: Generate 3D model →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 2: generate and view -->
+  <section id="step-model" class="step hidden">
+    <div class="panel">
+      <h2>2. Generate &amp; explore</h2>
+      <div class="row">
+        <button id="btnBack" class="btn btn-secondary">← Back to images</button>
+        <button id="btnGenerate" class="btn btn-primary">Generate 3D model</button>
+      </div>
+      <p id="status" class="muted">Ready to generate.</p>
+      <div id="viewer"></div>
+      <p class="muted hint">Drag to rotate · Right-drag to pan · Scroll to zoom</p>
+    </div>
+  </section>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

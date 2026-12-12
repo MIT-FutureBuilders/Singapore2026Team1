@@ -26,11 +26,11 @@ function WelcomeScreen({ t, onStart, lang, setLang }) {
         <div className="logo-wrap">
           <img src="./public/trion-logo.png" alt="TRION" className="logo-icon" />
         </div>
-        <h1 className="welcome-title">{t('welcome')}</h1>
-        <p className="welcome-sub">{t('welcomeSub')}</p>
-        <button className="btn btn-primary btn-large" onClick={onStart}>
-          {t('start')}
-        </button>
+        <h1 className="welcome-title">What are you?</h1>
+        <div className="row">
+          <button className="btn btn-primary btn-large" onClick={() => onStart('designer')}>🛠 Designer</button>
+          <button className="btn btn-primary btn-large" onClick={() => onStart('investor')}>💼 Investor</button>
+        </div>
       </div>
       <div className="lang-selector">
         <label>{t('language')}:</label>
@@ -136,6 +136,20 @@ function CaptureScreen({ t, photos, setPhotos, currentAngle, setCurrentAngle, on
     }, 'image/jpeg', 0.95);
   };
 
+  const uploadPhoto = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const compressed = await compressImage(file);
+      await savePhoto(angle, compressed);
+      setPhotos(prev => ({ ...prev, [angle]: compressed }));
+      setPreview(await blobToDataURL(compressed));
+    } catch (err) {
+      console.error('Upload error:', err);
+    }
+  };
+
   const retakePhoto = () => {
     setPhotos(prev => {
       const updated = { ...prev };
@@ -226,6 +240,12 @@ function CaptureScreen({ t, photos, setPhotos, currentAngle, setCurrentAngle, on
           >
             <span className="capture-ring"></span>
           </button>
+        )}
+        {!hasPhoto && (
+          <label className="btn btn-secondary btn-large">
+            Upload
+            <input type="file" accept="image/*" hidden onChange={uploadPhoto} />
+          </label>
         )}
       </div>
 
@@ -454,6 +474,7 @@ function UploadOverlay({ t, progress, offline }) {
 export default function App() {
   const [lang, setLang] = useState(() => localStorage.getItem('artisan-lang') === 'fr' ? 'fr' : 'en');
   const [screen, setScreen] = useState('welcome'); // welcome, capture, details, success
+  const [userRole, setUserRole] = useState(null);
   const [photos, setPhotos] = useState({});
   const [currentAngle, setCurrentAngle] = useState(0);
   const [voice, setVoice] = useState(null);
@@ -583,7 +604,7 @@ export default function App() {
       {screen === 'welcome' && (
         <WelcomeScreen 
           t={t} 
-          onStart={() => setScreen('capture')} 
+          onStart={(role) => { setUserRole(role); setScreen('capture'); }} 
           lang={lang}
           setLang={setLang}
         />

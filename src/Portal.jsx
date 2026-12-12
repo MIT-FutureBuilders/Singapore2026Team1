@@ -190,7 +190,15 @@ function CaptureFlow({ me, onComplete, onCancel }) {
     if (currentAngle < ANGLES.length - 1) setCurrentAngle(currentAngle + 1);
   };
 
-  const allPhotosTaken = ANGLES.every(a => photos[a]);
+  // One uploaded image represents the whole design.
+  const uploadPhoto = e => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setPhotos({ [ANGLES[0]]: file });
+  };
+
+  const allPhotosTaken = ANGLES.every(a => photos[a]) || !!photos[ANGLES[0]];
 
   // Step 1: photos -> Neural4D -> 3D model. No database involved.
   const toDataUrl = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
@@ -280,6 +288,10 @@ function CaptureFlow({ me, onComplete, onCancel }) {
                 <button className="p-btn" onClick={takePhoto} disabled={!stream}>
                   📷 Capture {ANGLES[currentAngle]}
                 </button>
+                <label className="p-btn" style={{ cursor: 'pointer' }}>
+                  ⬆ Upload design photo
+                  <input type="file" accept="image/*" hidden onChange={uploadPhoto} />
+                </label>
                 {allPhotosTaken && (
                   <button className="p-btn primary" onClick={generate3D}>
                     Generate 3D Model →
@@ -603,6 +615,7 @@ function AccountPage({ me, profile, onSignOut }) {
 
 // ─── Main Portal ─────────────────────────────────────────────────────────────
 export default function Portal() {
+  const [chosenRole, setChosenRole] = useState(null); // 'designer' | 'investor'
   const [session, setSession] = useState(undefined);
   const [profile, setProfile] = useState(null);
   const [page, setPage] = useState('home'); // home | designs | new | messages | account | detail
@@ -640,7 +653,18 @@ export default function Portal() {
   }
 
   const me = DEMO ? { id: 'demo-user', email: 'demo@aiartisan.local' } : session.user;
-  const role = DEMO ? 'designer' : (profile.role || 'designer');
+  if (DEMO && !chosenRole) {
+    return (
+      <div className="p-wrap" style={{ textAlign: 'center', padding: '4rem 1rem' }}>
+        <h1>What are you?</h1>
+        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', marginTop: '2rem' }}>
+          <button className="p-btn" onClick={() => setChosenRole('designer')}>🛠 Designer</button>
+          <button className="p-btn" onClick={() => setChosenRole('investor')}>💼 Investor</button>
+        </div>
+      </div>
+    );
+  }
+  const role = DEMO ? chosenRole : (profile.role || 'designer');
   
   const goto = (p, id = null) => {
     setPage(p);
@@ -650,6 +674,7 @@ export default function Portal() {
   const signOut = () => {
     supabase.auth.signOut();
     setPage('home');
+    setChosenRole(null);
   };
 
   return (
